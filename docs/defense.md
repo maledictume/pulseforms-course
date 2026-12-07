@@ -80,7 +80,7 @@
 
 Показать [GitHub Actions workflow](../.github/workflows/ci.yml): build, tests, lint, docker-build/push, deploy. Открыть фактический запуск в GitHub Actions и показать build/test/lint → четыре образа → deploy. Полный ELK работает в Compose: Kibana http://localhost:5601, Data View PulseForms JSON logs.
 
-Показать [новые интеграционные тесты](../tests/PulseForms.Tests/RefactoringIntegrationTests.cs) и [результаты](evidence/2026-12-07/test-summary.json):
+Показать [новые интеграционные тесты](../tests/PulseForms.Tests/RefactoringIntegrationTests.cs) и [актуальные результаты CI](https://github.com/maledictume/pulseforms-course/actions):
 - 78 backend-тестов, включая реальные PostgreSQL/RabbitMQ и SignalR;
 - 4 frontend-теста, успешные lint/build;
 - 94,64% покрытия строк Domain — не всего backend;
