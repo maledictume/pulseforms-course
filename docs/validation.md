@@ -17,7 +17,7 @@
 
 Доказательства: [live-trace.json](evidence/2026-12-07/live-trace.json), [jaeger-trace.json](evidence/2026-12-07/jaeger-trace.json), [elk-search.json](evidence/2026-12-07/elk-search.json), [compose-smoke.json](evidence/2026-12-07/compose-smoke.json), [test-summary.json](evidence/2026-12-07/test-summary.json).
 
-Публичный репозиторий: https://github.com/maledictume/pulseforms-course. Статус внешнего pipeline и CD проверяется по GitHub Actions, а не только по YAML. Итоговый результат деплоя добавляется после завершения запуска.
+Публичный репозиторий: https://github.com/maledictume/pulseforms-course. Полный внешний pipeline завершился успешно: [build/test/lint → четыре Docker builds и GHCR push → deploy → smoke](https://github.com/maledictume/pulseforms-course/actions/runs/47896651282). Развёрнута ревизия `e0079142942d4d72c83220233469d0206f04d71d`; результаты [github-cd.json](evidence/2026-12-07/github-cd.json) и [kubernetes-smoke.json](evidence/2026-12-07/kubernetes-smoke.json). В main включена защита: PR и пять успешных CI checks, force push запрещён. После переноса receipt в InboxService сквозной интеграционный тест повторно прошёл; финальный PR повторяет полный CI.
 
 Покрытие относится к PulseForms.Domain, а не ко всему backend. Testcontainers создаёт отдельные базы и брокер, пользовательские данные не очищаются. Полный ELK проверен в Compose; базовый minikube содержит приложения, PostgreSQL, RabbitMQ, Prometheus и Jaeger. Для одновременного запуска дополнительного ELK в Kubernetes требуется больший бюджет памяти.
 

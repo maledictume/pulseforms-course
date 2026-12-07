@@ -1,0 +1,38 @@
+{
+  "tasks_pending_total": [
+    {
+      "metric": {},
+      "value": [
+        1796670543.301,
+        "5"
+      ]
+    }
+  ],
+  "job_duration_seconds_count": [
+    {
+      "metric": {},
+      "value": [
+        1796670545.349,
+        "1"
+      ]
+    }
+  ],
+  "http_server_request_duration_seconds_count": [
+    {
+      "metric": {},
+      "value": [
+        1796670547.393,
+        "307"
+      ]
+    }
+  ],
+  "rabbitmq_queue_messages": [
+    {
+      "metric": {},
+      "value": [
+        1796670549.435,
+        "0"
+      ]
+    }
+  ]
+}

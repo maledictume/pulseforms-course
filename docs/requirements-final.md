@@ -22,4 +22,4 @@
 | Валидация и ошибки | Domain/DTO validation; общий middleware Problem Details; 401/403/404 и контроль владельца; ограничение частоты запросов |
 | Локальный запуск | `START.cmd` / `scripts/start.ps1`; Compose fallback; `.env` сохраняется; `-Build` для пересборки; инструкции README/deployment.md |
 
-Яндекс Облако и E2E формально опциональны: облако не используется, E2E API/Worker/DB/SignalR выполнен. ELK проверен в Compose, дополнительный K8s overlay проверен server dry-run. Внешний pipeline и фактический CD оцениваются по результату запуска Actions; наличие YAML само по себе не считается доказательством.
+Яндекс Облако и E2E формально опциональны: облако не используется, E2E API/Worker/DB/SignalR выполнен. ELK проверен в Compose, дополнительный K8s overlay проверен server dry-run. Полный внешний pipeline и фактический CD подтверждены успешным [запуском Actions](https://github.com/maledictume/pulseforms-course/actions/runs/47896651282), включая post-deploy smoke. Защита main требует PR и всех пяти CI checks.

@@ -22,7 +22,7 @@
 - `Infrastructure/Observability/OperationContext.cs` — безопасный correlationId, AsyncLocal и восстановление Serilog scope.
 - `Infrastructure/Messaging/CorrelationPublishFilter.cs` — перенос идентификатора операции в сообщение RabbitMQ.
 - `Infrastructure/Http/ProxyDefaults.cs` — доверенные reverse proxy и применение forwarded headers.
-- `Realtime/Controllers/ReceiptsController.cs` — авторизованное и идемпотентное подтверждение конкретного уведомления.
+- `Realtime/Controllers/ReceiptsController.cs` — HTTP-маршрут подтверждения уведомления; проверку владельца, время и идемпотентный UPDATE выполняет `Realtime/Application/InboxService.cs`.
 - `Realtime/Migrations/20261207183932_NotificationReceiptsAndCorrelation.cs` — добавление двух nullable-столбцов без удаления существующих данных.
 - `web/src/notificationTelemetry.ts` — проверка контекста и продолжение трассы при receipt.
 - `tests/PulseForms.Tests/OperationContextTests.cs`, `ProxyDefaultsTests.cs` — новые unit-тесты; `RefactoringIntegrationTests.cs` — реальная сквозная доставка.
