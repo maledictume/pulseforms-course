@@ -1,0 +1,22 @@
+[
+  {
+    "url": "http://api:80/metrics",
+    "health": "up",
+    "lastError": ""
+  },
+  {
+    "url": "http://worker:80/metrics",
+    "health": "up",
+    "lastError": ""
+  },
+  {
+    "url": "http://realtime:80/metrics",
+    "health": "up",
+    "lastError": ""
+  },
+  {
+    "url": "http://rabbitmq:15692/metrics",
+    "health": "up",
+    "lastError": ""
+  }
+]

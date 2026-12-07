@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: pulseforms}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      containers:
+        - name: web
+          image: pulseforms-web:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: PF_API_HOST, value: api.pulseforms.svc.cluster.local}
+            - {name: PF_REALTIME_HOST, value: realtime.pulseforms.svc.cluster.local}
+          ports: [{containerPort: 80}]
+          resources: {requests: {cpu: 25m, memory: 32Mi}, limits: {cpu: 250m, memory: 128Mi}}
+          readinessProbe: {httpGet: {path: /health/live, port: 80}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /health/live, port: 80}, periodSeconds: 10}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: pulseforms}
+spec: {selector: {app: web}, ports: [{port: 80, targetPort: 80}]}

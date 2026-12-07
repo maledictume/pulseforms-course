@@ -1,0 +1,71 @@
+# Запуск и развёртывание
+
+## Docker Compose
+
+На Windows основной запуск — двойной щелчок по `START.cmd` либо одна команда `.\START.cmd` из папки проекта. Он использует встроенный Windows PowerShell 5.1, при необходимости запускает Docker Desktop, находит доступный Compose, сохраняет существующий `.env`, поднимает стенд и открывает сайт после проверок готовности.
+
+Готовые образы используются без пересборки. `.\START.cmd -Build` собирает обновлённый код; при отсутствии образов сборка включается автоматически. Первый запуск/пересборка требует Интернета; известная DNS-проблема Docker может помешать этому. Обычный запуск существующих образов не запускает сборку. `-NoBrowser` отключает открытие браузера; `-TimeoutSeconds 300` увеличивает ожидание Docker/готовности.
+
+`scripts/init.ps1` (PowerShell 5.1+) или `bash scripts/init.sh` создаёт `.env`, если его нет. Windows launcher отказывается генерировать новые секреты при существующем томе БД без `.env`: необходимо восстановить исходный файл. На Linux/macOS `scripts/start.sh` по-прежнему собирает и запускает стенд. Базы и брокер имеют healthchecks; на первом запуске применяются EF migrations. На хост опубликованы только сайт и локальные панели управления, адрес привязан к 127.0.0.1.
+
+Файлы вложений хранятся в базе API и входят в её backup. Для резервного копирования используйте `pg_dump` каждой из pf_api/pf_worker/pf_realtime с правами соответствующего владельца. Данные PostgreSQL/RabbitMQ/Prometheus сохраняются в именованных томах; Jaeger all-in-one хранит трассы в памяти для демонстрации.
+
+## Разработка без контейнеризации приложений
+
+Запустить PostgreSQL/RabbitMQ через compose. Для .NET процессов на хосте потребуется дополнительный compose override с loopback port mappings 5432/5672. Для каждого сервиса задать env:
+
+```text
+ConnectionStrings__Database=Host=localhost;Database=pf_api;Username=pf_api;Password=<secret>
+Jwt__Key=<JWT_KEY>
+Privacy__Key=<PRIVACY_KEY>                  # только API
+RabbitMq__Host=localhost
+RabbitMq__Port=5672
+RabbitMq__Username=<RABBITMQ_USER>
+RabbitMq__Password=<RABBITMQ_PASSWORD>
+PublicOrigin=http://localhost:5173
+Database__ApplyMigrations=true
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+```
+
+Worker использует pf_worker, Realtime — pf_realtime, собственные credentials. Запускать API на 5080, Worker на 5081, Realtime на 5082; `npm run dev` в web стартует на 5173 и проксирует API/SignalR. Никакой in-memory подмены данных в обычном запуске нет.
+
+## Kubernetes
+
+Манифесты используют namespace `pulseforms`; Secret **не** хранится в файлах проекта. `scripts/deploy-minikube.ps1` предполагает настроенный выделенный minikube context, собирает/загружает образы и применяет ресурсы.
+
+Ручной вариант:
+
+```bash
+minikube start --driver=docker --memory=4096
+for service in Api Worker Realtime; do
+  lower=$(printf '%s' "$service" | tr '[:upper:]' '[:lower:]')
+  docker build --build-arg SERVICE="$service" -t "pulseforms-$lower:local" .
+  minikube image load "pulseforms-$lower:local"
+done
+docker build -t pulseforms-web:local ./web
+minikube image load pulseforms-web:local
+kubectl apply -f infra/k8s/namespace.yaml
+kubectl -n pulseforms create secret generic pulseforms-secrets --from-env-file=.env --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n pulseforms create configmap postgres-init --from-file=01-init.sh=infra/postgres/init.sh --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n pulseforms create configmap prometheus-config --from-file=prometheus.yml=infra/observability/prometheus-k8s.yml --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f infra/k8s/
+kubectl -n pulseforms rollout status deployment/api --timeout=300s
+kubectl -n pulseforms port-forward service/web 8080:80
+```
+
+Метрики: `kubectl -n pulseforms port-forward service/prometheus 9090:9090`. Traces: `kubectl -n pulseforms port-forward service/jaeger 16686:16686`. RabbitMQ: `kubectl -n pulseforms port-forward service/rabbitmq 15672:15672`.
+
+Для нескольких Worker-реплик: `kubectl -n pulseforms scale deployment/worker --replicas=2`. Jobs защищены lease+row locks; consumer inbox и EventId защищают повторную обработку. Realtime оставлять в одной реплике, пока не добавлен backplane. API масштабируется отдельно; одновременные миграции защищены механизмом EF/PostgreSQL, но для production рекомендуется выделенный migration job и выключенный Database__ApplyMigrations у приложений.
+
+ELK в compose включается через `--profile elk`. Полный набор ELK не включён в базовые K8s manifests ради бюджета памяти minikube; конфигурации агентов и Logstash находятся в `infra/observability`. Для кластера с отдельным ELK использовать официальный Filebeat DaemonSet с namespace-фильтром pulseforms и приведённым конфигом, защищённый endpoint Logstash и собственную политику хранения.
+
+## CI/CD настройка в GitHub
+
+1. Создать репозиторий и загрузить исходники без `.env`, secrets, bin/obj/node_modules.
+2. Основная ветка `main`. PR запускает pipeline с Docker на GitHub-hosted Ubuntu.
+3. В repository settings включить требование успешного `build-test-lint` перед merge.
+4. Для CD создать выделенный self-hosted Linux runner с меткой `pulseforms-minikube`, Docker, minikube, kubectl и доступом к выделенному кластеру.
+5. Добавить GitHub environment `course-demo`, в нём Secret `PULSEFORMS_ENV` — поля, аналогичные `.env`, со своими значениями.
+6. Manual workflow run с `deploy=true`: сборка/проверки/публикация SHA-образов, затем deploy.
+
+Pipeline не создаёт облачные ресурсы и не требует оплаты Яндекс Облака. Для облака нужны отдельные ingress/TLS, registry credentials, PV и секреты; этот опциональный путь не реализован.

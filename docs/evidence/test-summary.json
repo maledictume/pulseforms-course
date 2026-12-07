@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-24",
+  "configuration": "Release",
+  "total": 67,
+  "passed": 67,
+  "failed": 0,
+  "skipped": 0,
+  "domainLineCoverage": 94.64,
+  "domainBranchCoverage": 86.58,
+  "frontendTests": 2,
+  "frontendBuild": "pass",
+  "frontendLint": "pass",
+  "pendingModelChanges": {
+    "api": false,
+    "worker": false,
+    "realtime": false
+  },
+  "composeSmoke": "pass",
+  "kubernetesSmoke": "pass",
+  "standardCleanDockerBuild": "blocked by Docker DNS; local publish artifacts packaged in existing images"
+}

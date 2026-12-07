@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: pulseforms}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          ports: [{containerPort: 5432}]
+          env:
+            - {name: POSTGRES_USER, value: postgres}
+            - {name: POSTGRES_DB, value: postgres}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: POSTGRES_PASSWORD}}
+            - name: API_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: API_DB_PASSWORD}}
+            - name: WORKER_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: WORKER_DB_PASSWORD}}
+            - name: REALTIME_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: REALTIME_DB_PASSWORD}}
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: "1", memory: 512Mi}}
+          readinessProbe: {exec: {command: [pg_isready, -U, postgres]}, periodSeconds: 5}
+          livenessProbe: {exec: {command: [pg_isready, -U, postgres]}, initialDelaySeconds: 30, periodSeconds: 10}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d}
+      volumes: [{name: init, configMap: {name: postgres-init}}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 2Gi}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: pulseforms}
+spec: {selector: {app: postgres}, ports: [{port: 5432, targetPort: 5432}]}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: rabbitmq, namespace: pulseforms}
+spec:
+  serviceName: rabbitmq
+  replicas: 1
+  selector: {matchLabels: {app: rabbitmq}}
+  template:
+    metadata: {labels: {app: rabbitmq}, annotations: {prometheus.io/scrape: "true", prometheus.io/port: "15692"}}
+    spec:
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4.1-management-alpine
+          ports: [{containerPort: 5672}, {containerPort: 15672}, {containerPort: 15692}]
+          env:
+            - name: RABBITMQ_DEFAULT_USER
+              valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: RABBITMQ_USER}}
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: RABBITMQ_PASSWORD}}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 768Mi}}
+          readinessProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, initialDelaySeconds: 15, periodSeconds: 10, timeoutSeconds: 10}
+          livenessProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, initialDelaySeconds: 60, periodSeconds: 20, timeoutSeconds: 10}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/rabbitmq}
+            - {name: plugins, mountPath: /etc/rabbitmq/enabled_plugins, subPath: enabled_plugins}
+      volumes: [{name: plugins, configMap: {name: rabbitmq-plugins}}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: rabbitmq, namespace: pulseforms}
+spec:
+  selector: {app: rabbitmq}
+  ports: [{name: amqp, port: 5672}, {name: management, port: 15672}, {name: metrics, port: 15692}]

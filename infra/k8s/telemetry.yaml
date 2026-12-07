@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: jaeger, namespace: pulseforms}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: jaeger}}
+  template:
+    metadata: {labels: {app: jaeger}}
+    spec:
+      containers:
+        - name: jaeger
+          image: jaegertracing/all-in-one:1.76.0
+          env: [{name: COLLECTOR_OTLP_ENABLED, value: "true"}]
+          ports: [{containerPort: 4317}, {containerPort: 16686}]
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 384Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: jaeger, namespace: pulseforms}
+spec: {selector: {app: jaeger}, ports: [{name: otlp, port: 4317}, {name: ui, port: 16686}]}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: prometheus, namespace: pulseforms}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: prometheus, namespace: pulseforms}
+rules: [{apiGroups: [""], resources: [pods], verbs: [get, list, watch]}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: prometheus, namespace: pulseforms}
+subjects: [{kind: ServiceAccount, name: prometheus, namespace: pulseforms}]
+roleRef: {kind: Role, name: prometheus, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prometheus, namespace: pulseforms}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: prometheus}}
+  template:
+    metadata: {labels: {app: prometheus}}
+    spec:
+      serviceAccountName: prometheus
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.5.0
+          ports: [{containerPort: 9090}]
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 384Mi}}
+          volumeMounts: [{name: config, mountPath: /etc/prometheus}]
+      volumes: [{name: config, configMap: {name: prometheus-config}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus, namespace: pulseforms}
+spec: {selector: {app: prometheus}, ports: [{port: 9090}]}

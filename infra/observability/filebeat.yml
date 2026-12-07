@@ -1,0 +1,10 @@
+# Kubernetes DaemonSet example; use the official Filebeat manifest, mount this config.
+filebeat.inputs:
+  - type: filestream
+    id: pulseforms-containers
+    paths: [/var/log/containers/*pulseforms*.log]
+    parsers:
+      - container: { stream: stdout, format: auto }
+    prospector.scanner.symlinks: true
+output.logstash:
+  hosts: ["logstash:5044"]

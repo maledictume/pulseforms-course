@@ -1,0 +1,121 @@
+name: pulseforms
+x-app-env: &app-env
+  ASPNETCORE_URLS: http://0.0.0.0:80
+  ASPNETCORE_ENVIRONMENT: Production
+  ReverseProxy__KnownNetworks: ${TRUSTED_PROXY_NETWORKS:-172.16.0.0/12;10.244.0.0/16}
+  Database__ApplyMigrations: "true"
+  Features__FileUploads: ${FEATURE_FILE_UPLOADS:-true}
+  RabbitMq__Host: rabbitmq
+  RabbitMq__Username: ${RABBITMQ_USER:?Run scripts/init first}
+  RabbitMq__Password: ${RABBITMQ_PASSWORD:?Run scripts/init first}
+  Jwt__Key: ${JWT_KEY:?Run scripts/init first}
+  PublicOrigin: ${PUBLIC_ORIGIN:-http://localhost:8080}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+x-app: &app
+  restart: unless-stopped
+  init: true
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  sysctls: {net.ipv4.ip_unprivileged_port_start: "0"}
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init first}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      API_DB_PASSWORD: ${API_DB_PASSWORD}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD}
+      REALTIME_DB_PASSWORD: ${REALTIME_DB_PASSWORD}
+    volumes: [postgres-data:/var/lib/postgresql/data, ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro]
+    healthcheck: { test: [CMD-SHELL, "pg_isready -U postgres"], interval: 5s, timeout: 5s, retries: 20 }
+    restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes: [rabbit-data:/var/lib/rabbitmq, ./infra/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro]
+    ports: ["127.0.0.1:15672:15672"]
+    healthcheck: { test: [CMD, rabbitmq-diagnostics, -q, ping], interval: 5s, timeout: 10s, retries: 25 }
+    restart: unless-stopped
+  api:
+    <<: *app
+    build: { context: ., args: { SERVICE: Api } }
+    image: pulseforms-api:local
+    environment:
+      <<: *app-env
+      ConnectionStrings__Database: Host=postgres;Database=pf_api;Username=pf_api;Password=${API_DB_PASSWORD}
+      Privacy__Key: ${PRIVACY_KEY:?Run scripts/init first}
+      Admin__Login: ${ADMIN_LOGIN:-admin}
+      Admin__Password: ${ADMIN_PASSWORD:?Run scripts/init first}
+  worker:
+    <<: *app
+    build: { context: ., args: { SERVICE: Worker } }
+    image: pulseforms-worker:local
+    environment:
+      <<: *app-env
+      ConnectionStrings__Database: Host=postgres;Database=pf_worker;Username=pf_worker;Password=${WORKER_DB_PASSWORD}
+  realtime:
+    <<: *app
+    build: { context: ., args: { SERVICE: Realtime } }
+    image: pulseforms-realtime:local
+    environment:
+      <<: *app-env
+      ConnectionStrings__Database: Host=postgres;Database=pf_realtime;Username=pf_realtime;Password=${REALTIME_DB_PASSWORD}
+  web:
+    build: ./web
+    image: pulseforms-web:local
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api, realtime]
+    restart: unless-stopped
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    environment: { COLLECTOR_OTLP_ENABLED: "true" }
+    ports: ["127.0.0.1:16686:16686"]
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: [./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro, prometheus-data:/prometheus]
+    ports: ["127.0.0.1:9090:9090"]
+    restart: unless-stopped
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    profiles: [elk]
+    environment: { discovery.type: single-node, xpack.security.enabled: "false", ES_JAVA_OPTS: -Xms512m -Xmx512m }
+    volumes: [elastic-data:/usr/share/elasticsearch/data]
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.17.0
+    profiles: [elk]
+    environment: { LS_JAVA_OPTS: -Xms256m -Xmx256m }
+    volumes: [./infra/observability/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro]
+    ports: ["127.0.0.1:5044:5044"]
+    depends_on: [elasticsearch]
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.17.0
+    profiles: [elk]
+    user: root
+    command: [filebeat, -e, --strict.perms=false]
+    volumes:
+      - ./infra/observability/filebeat-compose.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat-data:/usr/share/filebeat/data
+    depends_on: [logstash]
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.0
+    profiles: [elk]
+    environment: { ELASTICSEARCH_HOSTS: 'http://elasticsearch:9200' }
+    ports: ["127.0.0.1:5601:5601"]
+    depends_on: [elasticsearch]
+volumes:
+  postgres-data:
+  rabbit-data:
+  prometheus-data:
+  elastic-data:
+  filebeat-data:
+

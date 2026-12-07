@@ -1,0 +1,3 @@
+#!/bin/sh
+# The same image works with Docker's embedded DNS and Kubernetes cluster DNS.
+export PF_DNS_RESOLVER="$(awk '/^nameserver / {print $2; exit}' /etc/resolv.conf)"

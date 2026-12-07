@@ -1,0 +1,17 @@
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      hints.enabled: false
+      templates:
+        - condition:
+            equals:
+              docker.container.labels.com_docker_compose_project: pulseforms
+          config:
+            - type: filestream
+              id: container-${data.docker.container.id}
+              paths: ["/var/lib/docker/containers/${data.docker.container.id}/*.log"]
+              parsers: [{container: {stream: stdout, format: docker}}]
+              prospector.scanner.symlinks: true
+output.logstash:
+  hosts: [logstash:5044]
+logging.level: warning

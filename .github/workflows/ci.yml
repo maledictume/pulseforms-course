@@ -1,0 +1,21 @@
+name: Build, test, lint, docker, push, deploy
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    needs: docker-build-push
+    runs-on: [self-hosted, Windows, pulseforms-minikube]
+    environment: course-demo
+    permissions: {contents: read, packages: read}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy exact tested images
+        shell: pwsh
+        env:
+          PULSEFORMS_ENV: ${{ secrets.PULSEFORMS_ENV }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/deploy-ci.ps1 -RegistryPrefix "ghcr.io/${{ github.repository }}" -Revision "${{ github.sha }}" -Profile pulseforms

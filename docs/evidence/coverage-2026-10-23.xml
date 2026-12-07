@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="0.9417" branch-rate="0.8526" version="1.9" timestamp="1792745333" lines-covered="97" lines-valid="103" branches-covered="191" branches-valid="224">
+  <sources>
+    <source>C:\Users\IVAN\Documents\Codex\2026-10-23\https-docs-google-com-document-d-2\outputs\PulseForms\src\PulseForms.Domain\</source>
+  </sources>
+  <packages>
+    <package name="PulseForms.Domain" line-rate="0.9417" branch-rate="0.8526" complexity="260">
+      <classes>
+        <class name="PulseForms.Domain.SurveyChanged" filename="Events.cs" line-rate="1" branch-rate="1" complexity="3">
+          <methods>
+            <method name="get_EventId" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="4" hits="569" branch="False" />
+              </lines>
+            </method>
+            <method name="get_ResponseCount" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="5" hits="373" branch="False" />
+              </lines>
+            </method>
+            <method name="get_ClosesAt" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="6" hits="254" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="4" hits="569" branch="False" />
+            <line number="5" hits="373" branch="False" />
+            <line number="6" hits="254" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.CloseSurvey" filename="Events.cs" line-rate="1" branch-rate="1" complexity="1">
+          <methods>
+            <method name="get_EventId" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="7" hits="9" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="7" hits="9" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.NotificationReady" filename="Events.cs" line-rate="1" branch-rate="1" complexity="2">
+          <methods>
+            <method name="get_EventId" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="8" hits="119" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Message" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="9" hits="98" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="8" hits="119" branch="False" />
+            <line number="9" hits="98" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.Choice" filename="Survey.cs" line-rate="1" branch-rate="1" complexity="1">
+          <methods>
+            <method name="get_Id" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="13" hits="1254" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="13" hits="1254" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.Question" filename="Survey.cs" line-rate="1" branch-rate="1" complexity="13">
+          <methods>
+            <method name="get_Id" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="16" hits="1090" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Title" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="17" hits="904" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Description" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="18" hits="842" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Kind" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="19" hits="581" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Required" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="20" hits="689" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Choices" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="21" hits="1085" branch="False" />
+              </lines>
+            </method>
+            <method name="get_MinSelections" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="22" hits="727" branch="False" />
+              </lines>
+            </method>
+            <method name="get_MaxSelections" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="23" hits="729" branch="False" />
+              </lines>
+            </method>
+            <method name="get_MaxLength" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="24" hits="718" branch="False" />
+              </lines>
+            </method>
+            <method name="get_RatingMax" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="25" hits="714" branch="False" />
+              </lines>
+            </method>
+            <method name="get_CorrectChoiceIds" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="26" hits="1071" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Points" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="27" hits="716" branch="False" />
+              </lines>
+            </method>
+            <method name="PublicView" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="28" hits="3" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="16" hits="1090" branch="False" />
+            <line number="17" hits="904" branch="False" />
+            <line number="18" hits="842" branch="False" />
+            <line number="19" hits="581" branch="False" />
+            <line number="20" hits="689" branch="False" />
+            <line number="21" hits="1085" branch="False" />
+            <line number="22" hits="727" branch="False" />
+            <line number="23" hits="729" branch="False" />
+            <line number="24" hits="718" branch="False" />
+            <line number="25" hits="714" branch="False" />
+            <line number="26" hits="1071" branch="False" />
+            <line number="27" hits="716" branch="False" />
+            <line number="28" hits="3" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.Answer" filename="Survey.cs" line-rate="1" branch-rate="1" complexity="1">
+          <methods>
+            <method name="get_QuestionId" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="31" hits="527" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="31" hits="527" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.SurveyDefinition" filename="Survey.cs" line-rate="1" branch-rate="1" complexity="12">
+          <methods>
+            <method name="get_Title" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="34" hits="739" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Description" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="35" hits="640" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Questions" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="36" hits="899" branch="False" />
+              </lines>
+            </method>
+            <method name="get_RequireLogin" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="37" hits="325" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Listed" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="38" hits="317" branch="False" />
+              </lines>
+            </method>
+            <method name="get_IsQuiz" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="39" hits="375" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Results" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="40" hits="373" branch="False" />
+              </lines>
+            </method>
+            <method name="get_ClosesAt" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="41" hits="379" branch="False" />
+              </lines>
+            </method>
+            <method name="get_NotifyOnVote" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="42" hits="602" branch="False" />
+              </lines>
+            </method>
+            <method name="get_ReportMinutes" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="43" hits="632" branch="False" />
+              </lines>
+            </method>
+            <method name="get_ThankYou" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="44" hits="644" branch="False" />
+              </lines>
+            </method>
+            <method name="get_Color" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="45" hits="638" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="34" hits="739" branch="False" />
+            <line number="35" hits="640" branch="False" />
+            <line number="36" hits="899" branch="False" />
+            <line number="37" hits="325" branch="False" />
+            <line number="38" hits="317" branch="False" />
+            <line number="39" hits="375" branch="False" />
+            <line number="40" hits="373" branch="False" />
+            <line number="41" hits="379" branch="False" />
+            <line number="42" hits="602" branch="False" />
+            <line number="43" hits="632" branch="False" />
+            <line number="44" hits="644" branch="False" />
+            <line number="45" hits="638" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.DomainException" filename="Survey.cs" line-rate="1" branch-rate="1" complexity="2">
+          <methods>
+            <method name="get_Status" signature="()" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="50" hits="57" branch="False" />
+              </lines>
+            </method>
+            <method name=".ctor" signature="(System.String,System.Int32)" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="48" hits="44" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="50" hits="57" branch="False" />
+            <line number="48" hits="44" branch="False" />
+          </lines>
+        </class>
+        <class name="PulseForms.Domain.SurveyRules" filename="Survey.cs" line-rate="0.9117000000000001" branch-rate="0.8526" complexity="225">
+          <methods>
+            <method name="Validate" signature="(PulseForms.Domain.SurveyDefinition,System.Boolean)" line-rate="0.8856999999999999" branch-rate="0.7656000000000001" complexity="128">
+              <lines>
+                <line number="57" hits="33" branch="True" condition-coverage="50% (7/14)">
+                  <conditions>
+                    <condition number="1" type="jump" coverage="50%" />
+                    <condition number="9" type="jump" coverage="50%" />
+                    <condition number="17" type="jump" coverage="50%" />
+                    <condition number="25" type="jump" coverage="50%" />
+                    <condition number="33" type="jump" coverage="50%" />
+                    <condition number="41" type="jump" coverage="50%" />
+                    <condition number="85" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+                <line number="58" hits="165" branch="True" condition-coverage="50% (3/6)">
+                  <conditions>
+                    <condition number="1" type="jump" coverage="50%" />
+                    <condition number="9" type="jump" coverage="50%" />
+                    <condition number="17" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+                <line number="59" hits="0" branch="False" />
+                <line number="60" hits="33" branch="True" condition-coverage="50% (1/2)">
+                  <conditions>
+                    <condition number="114" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+                <line number="61" hits="33" branch="True" condition-coverage="100% (4/4)">
+                  <conditions>
+                    <condition number="143" type="jump" coverage="100%" />
+                    <condition number="161" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="62" hits="3" branch="False" />
+                <line number="63" hits="30" branch="True" condition-coverage="50% (2/4)">
+                  <conditions>
+                    <condition number="195" type="jump" coverage="50%" />
+                    <condition number="213" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+                <line number="64" hits="0" branch="False" />
+                <line number="65" hits="30" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="244" type="jump" coverage="100%" />
+                    <condition number="247" type="jump" coverage="100%" />
+                    <condition number="260" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="66" hits="2" branch="False" />
+                <line number="67" hits="28" branch="True" condition-coverage="87.5% (14/16)">
+                  <conditions>
+                    <condition number="288" type="jump" coverage="100%" />
+                    <condition number="291" type="jump" coverage="100%" />
+                    <condition number="295" type="jump" coverage="100%" />
+                    <condition number="307" type="jump" coverage="50%" />
+                    <condition number="315" type="jump" coverage="50%" />
+                    <condition number="300" type="jump" coverage="100%" />
+                    <condition number="323" type="jump" coverage="100%" />
+                    <condition number="332" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="68" hits="1" branch="False" />
+                <line number="69" hits="27" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="366" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="70" hits="1" branch="False" />
+                <line number="71" hits="52" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="447" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="72" hits="1" branch="False" />
+                <line number="73" hits="93" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="1152" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="75" hits="24" branch="True" condition-coverage="50% (5/10)">
+                  <conditions>
+                    <condition number="501" type="jump" coverage="50%" />
+                    <condition number="516" type="jump" coverage="50%" />
+                    <condition number="529" type="jump" coverage="50%" />
+                    <condition number="547" type="jump" coverage="50%" />
+                    <condition number="565" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+                <line number="76" hits="0" branch="False" />
+                <line number="77" hits="24" branch="True" condition-coverage="50% (2/4)">
+                  <conditions>
+                    <condition number="594" type="jump" coverage="50%" />
+                    <condition number="607" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+                <line number="78" hits="0" branch="False" />
+                <line number="79" hits="24" branch="True" condition-coverage="77.77% (14/18)">
+                  <conditions>
+                    <condition number="634" type="jump" coverage="50%" />
+                    <condition number="642" type="jump" coverage="50%" />
+                    <condition number="655" type="jump" coverage="100%" />
+                    <condition number="668" type="jump" coverage="100%" />
+                    <condition number="674" type="jump" coverage="100%" />
+                    <condition number="694" type="jump" coverage="100%" />
+                    <condition number="707" type="jump" coverage="50%" />
+                    <condition number="713" type="jump" coverage="50%" />
+                    <condition number="729" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="80" hits="1" branch="False" />
+                <line number="81" hits="23" branch="True" condition-coverage="100% (4/4)">
+                  <conditions>
+                    <condition number="758" type="jump" coverage="100%" />
+                    <condition number="770" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="83" hits="58" branch="True" condition-coverage="77.77% (14/18)">
+                  <conditions>
+                    <condition number="789" type="jump" coverage="100%" />
+                    <condition number="794" type="jump" coverage="100%" />
+                    <condition number="806" type="jump" coverage="100%" />
+                    <condition number="850" type="jump" coverage="100%" />
+                    <condition number="915" type="jump" coverage="100%" />
+                    <condition number="1" type="jump" coverage="50%" />
+                    <condition number="14" type="jump" coverage="50%" />
+                    <condition number="29" type="jump" coverage="50%" />
+                    <condition number="42" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+                <line number="84" hits="58" branch="False" />
+                <line number="85" hits="1" branch="False" />
+                <line number="86" hits="19" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="940" type="jump" coverage="100%" />
+                    <condition number="960" type="jump" coverage="100%" />
+                    <condition number="970" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="87" hits="1" branch="False" />
+                <line number="88" hits="54" branch="True" condition-coverage="100% (8/8)">
+                  <conditions>
+                    <condition number="1046" type="jump" coverage="100%" />
+                    <condition number="1075" type="jump" coverage="100%" />
+                    <condition number="1083" type="jump" coverage="100%" />
+                    <condition number="1097" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="89" hits="18" branch="False" />
+                <line number="90" hits="1" branch="False" />
+                <line number="92" hits="3" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="1127" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="93" hits="1" branch="False" />
+                <line number="95" hits="20" branch="False" />
+              </lines>
+            </method>
+            <method name="ValidateAnswers" signature="(PulseForms.Domain.SurveyDefinition,System.Collections.Generic.IReadOnlyList`1&lt;PulseForms.Domain.Answer&gt;)" line-rate="0.9309999999999999" branch-rate="0.9761" complexity="84">
+              <lines>
+                <line number="99" hits="69" branch="True" condition-coverage="75% (3/4)">
+                  <conditions>
+                    <condition number="14" type="jump" coverage="50%" />
+                    <condition number="53" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="100" hits="0" branch="False" />
+                <line number="101" hits="69" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="79" type="jump" coverage="100%" />
+                    <condition number="134" type="jump" coverage="100%" />
+                    <condition number="154" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="102" hits="99" branch="False" />
+                <line number="103" hits="2" branch="False" />
+                <line number="104" hits="33" branch="False" />
+                <line number="105" hits="116" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="1111" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="107" hits="64" branch="False" />
+                <line number="108" hits="33" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="237" type="jump" coverage="100%" />
+                    <condition number="251" type="jump" coverage="100%" />
+                    <condition number="265" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="109" hits="33" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="292" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="111" hits="3" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="305" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="114" hits="31" branch="True" condition-coverage="100% (2/2)">
+                  <conditions>
+                    <condition number="376" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="115" hits="1" branch="False" />
+                <line number="116" hits="30" branch="True" condition-coverage="87.5% (7/8)">
+                  <conditions>
+                    <condition number="409" type="switch" coverage="87.5%" />
+                  </conditions>
+                </line>
+                <line number="120" hits="34" branch="True" condition-coverage="100% (16/16)">
+                  <conditions>
+                    <condition number="454" type="jump" coverage="100%" />
+                    <condition number="475" type="jump" coverage="100%" />
+                    <condition number="544" type="jump" coverage="100%" />
+                    <condition number="557" type="jump" coverage="100%" />
+                    <condition number="572" type="jump" coverage="100%" />
+                    <condition number="586" type="jump" coverage="100%" />
+                    <condition number="611" type="jump" coverage="100%" />
+                    <condition number="636" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="121" hits="12" branch="False" />
+                <line number="122" hits="12" branch="False" />
+                <line number="123" hits="4" branch="False" />
+                <line number="124" hits="12" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="686" type="jump" coverage="100%" />
+                    <condition number="708" type="jump" coverage="100%" />
+                    <condition number="741" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="125" hits="4" branch="False" />
+                <line number="128" hits="6" branch="True" condition-coverage="100% (8/8)">
+                  <conditions>
+                    <condition number="772" type="jump" coverage="100%" />
+                    <condition number="797" type="jump" coverage="100%" />
+                    <condition number="812" type="jump" coverage="100%" />
+                    <condition number="830" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="129" hits="4" branch="False" />
+                <line number="132" hits="5" branch="True" condition-coverage="100% (10/10)">
+                  <conditions>
+                    <condition number="886" type="jump" coverage="100%" />
+                    <condition number="891" type="jump" coverage="100%" />
+                    <condition number="906" type="jump" coverage="100%" />
+                    <condition number="921" type="jump" coverage="100%" />
+                    <condition number="939" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="133" hits="3" branch="False" />
+                <line number="136" hits="3" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="979" type="jump" coverage="100%" />
+                    <condition number="994" type="jump" coverage="100%" />
+                    <condition number="1012" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="137" hits="2" branch="False" />
+                <line number="140" hits="5" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="1046" type="jump" coverage="100%" />
+                    <condition number="1055" type="jump" coverage="100%" />
+                    <condition number="1070" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="142" hits="0" branch="False" />
+                <line number="145" hits="17" branch="False" />
+              </lines>
+            </method>
+            <method name="IsOpen" signature="(PulseForms.Domain.SurveyStatus,PulseForms.Domain.SurveyDefinition,System.DateTimeOffset)" line-rate="1" branch-rate="0.8332999999999999" complexity="6">
+              <lines>
+                <line number="149" hits="19" branch="True" condition-coverage="83.33% (5/6)">
+                  <conditions>
+                    <condition number="2" type="jump" coverage="100%" />
+                    <condition number="18" type="jump" coverage="100%" />
+                    <condition number="36" type="jump" coverage="50%" />
+                  </conditions>
+                </line>
+              </lines>
+            </method>
+            <method name="CanViewResults" signature="(PulseForms.Domain.ResultVisibility,System.Boolean,System.Boolean,System.Boolean)" line-rate="1" branch-rate="1" complexity="6">
+              <lines>
+                <line number="152" hits="13" branch="True" condition-coverage="100% (6/6)">
+                  <conditions>
+                    <condition number="1" type="jump" coverage="100%" />
+                    <condition number="5" type="jump" coverage="100%" />
+                    <condition number="13" type="jump" coverage="100%" />
+                  </conditions>
+                </line>
+                <line number="153" hits="13" branch="False" />
+              </lines>
+            </method>
+            <method name="Structure" signature="(PulseForms.Domain.SurveyDefinition)" line-rate="1" branch-rate="1" complexity="1">
+              <lines>
+                <line number="155" hits="4" branch="False" />
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="57" hits="33" branch="True" condition-coverage="50% (7/14)">
+              <conditions>
+                <condition number="1" type="jump" coverage="50%" />
+                <condition number="9" type="jump" coverage="50%" />
+                <condition number="17" type="jump" coverage="50%" />
+                <condition number="25" type="jump" coverage="50%" />
+                <condition number="33" type="jump" coverage="50%" />
+                <condition number="41" type="jump" coverage="50%" />
+                <condition number="85" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="58" hits="165" branch="True" condition-coverage="50% (3/6)">
+              <conditions>
+                <condition number="1" type="jump" coverage="50%" />
+                <condition number="9" type="jump" coverage="50%" />
+                <condition number="17" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="59" hits="0" branch="False" />
+            <line number="60" hits="33" branch="True" condition-coverage="50% (1/2)">
+              <conditions>
+                <condition number="114" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="61" hits="33" branch="True" condition-coverage="100% (4/4)">
+              <conditions>
+                <condition number="143" type="jump" coverage="100%" />
+                <condition number="161" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="62" hits="3" branch="False" />
+            <line number="63" hits="30" branch="True" condition-coverage="50% (2/4)">
+              <conditions>
+                <condition number="195" type="jump" coverage="50%" />
+                <condition number="213" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="64" hits="0" branch="False" />
+            <line number="65" hits="30" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="244" type="jump" coverage="100%" />
+                <condition number="247" type="jump" coverage="100%" />
+                <condition number="260" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="66" hits="2" branch="False" />
+            <line number="67" hits="28" branch="True" condition-coverage="87.5% (14/16)">
+              <conditions>
+                <condition number="288" type="jump" coverage="100%" />
+                <condition number="291" type="jump" coverage="100%" />
+                <condition number="295" type="jump" coverage="100%" />
+                <condition number="307" type="jump" coverage="50%" />
+                <condition number="315" type="jump" coverage="50%" />
+                <condition number="300" type="jump" coverage="100%" />
+                <condition number="323" type="jump" coverage="100%" />
+                <condition number="332" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="68" hits="1" branch="False" />
+            <line number="69" hits="27" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="366" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="70" hits="1" branch="False" />
+            <line number="71" hits="52" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="447" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="72" hits="1" branch="False" />
+            <line number="73" hits="93" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="1152" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="75" hits="24" branch="True" condition-coverage="50% (5/10)">
+              <conditions>
+                <condition number="501" type="jump" coverage="50%" />
+                <condition number="516" type="jump" coverage="50%" />
+                <condition number="529" type="jump" coverage="50%" />
+                <condition number="547" type="jump" coverage="50%" />
+                <condition number="565" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="76" hits="0" branch="False" />
+            <line number="77" hits="24" branch="True" condition-coverage="50% (2/4)">
+              <conditions>
+                <condition number="594" type="jump" coverage="50%" />
+                <condition number="607" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="78" hits="0" branch="False" />
+            <line number="79" hits="24" branch="True" condition-coverage="77.77% (14/18)">
+              <conditions>
+                <condition number="634" type="jump" coverage="50%" />
+                <condition number="642" type="jump" coverage="50%" />
+                <condition number="655" type="jump" coverage="100%" />
+                <condition number="668" type="jump" coverage="100%" />
+                <condition number="674" type="jump" coverage="100%" />
+                <condition number="694" type="jump" coverage="100%" />
+                <condition number="707" type="jump" coverage="50%" />
+                <condition number="713" type="jump" coverage="50%" />
+                <condition number="729" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="80" hits="1" branch="False" />
+            <line number="81" hits="23" branch="True" condition-coverage="100% (4/4)">
+              <conditions>
+                <condition number="758" type="jump" coverage="100%" />
+                <condition number="770" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="83" hits="58" branch="True" condition-coverage="77.77% (14/18)">
+              <conditions>
+                <condition number="789" type="jump" coverage="100%" />
+                <condition number="794" type="jump" coverage="100%" />
+                <condition number="806" type="jump" coverage="100%" />
+                <condition number="850" type="jump" coverage="100%" />
+                <condition number="915" type="jump" coverage="100%" />
+                <condition number="1" type="jump" coverage="50%" />
+                <condition number="14" type="jump" coverage="50%" />
+                <condition number="29" type="jump" coverage="50%" />
+                <condition number="42" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="84" hits="58" branch="False" />
+            <line number="85" hits="1" branch="False" />
+            <line number="86" hits="19" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="940" type="jump" coverage="100%" />
+                <condition number="960" type="jump" coverage="100%" />
+                <condition number="970" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="87" hits="1" branch="False" />
+            <line number="88" hits="54" branch="True" condition-coverage="100% (8/8)">
+              <conditions>
+                <condition number="1046" type="jump" coverage="100%" />
+                <condition number="1075" type="jump" coverage="100%" />
+                <condition number="1083" type="jump" coverage="100%" />
+                <condition number="1097" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="89" hits="18" branch="False" />
+            <line number="90" hits="1" branch="False" />
+            <line number="92" hits="3" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="1127" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="93" hits="1" branch="False" />
+            <line number="95" hits="20" branch="False" />
+            <line number="99" hits="69" branch="True" condition-coverage="75% (3/4)">
+              <conditions>
+                <condition number="14" type="jump" coverage="50%" />
+                <condition number="53" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="100" hits="0" branch="False" />
+            <line number="101" hits="69" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="79" type="jump" coverage="100%" />
+                <condition number="134" type="jump" coverage="100%" />
+                <condition number="154" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="102" hits="99" branch="False" />
+            <line number="103" hits="2" branch="False" />
+            <line number="104" hits="33" branch="False" />
+            <line number="105" hits="116" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="1111" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="107" hits="64" branch="False" />
+            <line number="108" hits="33" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="237" type="jump" coverage="100%" />
+                <condition number="251" type="jump" coverage="100%" />
+                <condition number="265" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="109" hits="33" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="292" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="111" hits="3" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="305" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="114" hits="31" branch="True" condition-coverage="100% (2/2)">
+              <conditions>
+                <condition number="376" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="115" hits="1" branch="False" />
+            <line number="116" hits="30" branch="True" condition-coverage="87.5% (7/8)">
+              <conditions>
+                <condition number="409" type="switch" coverage="87.5%" />
+              </conditions>
+            </line>
+            <line number="120" hits="34" branch="True" condition-coverage="100% (16/16)">
+              <conditions>
+                <condition number="454" type="jump" coverage="100%" />
+                <condition number="475" type="jump" coverage="100%" />
+                <condition number="544" type="jump" coverage="100%" />
+                <condition number="557" type="jump" coverage="100%" />
+                <condition number="572" type="jump" coverage="100%" />
+                <condition number="586" type="jump" coverage="100%" />
+                <condition number="611" type="jump" coverage="100%" />
+                <condition number="636" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="121" hits="12" branch="False" />
+            <line number="122" hits="12" branch="False" />
+            <line number="123" hits="4" branch="False" />
+            <line number="124" hits="12" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="686" type="jump" coverage="100%" />
+                <condition number="708" type="jump" coverage="100%" />
+                <condition number="741" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="125" hits="4" branch="False" />
+            <line number="128" hits="6" branch="True" condition-coverage="100% (8/8)">
+              <conditions>
+                <condition number="772" type="jump" coverage="100%" />
+                <condition number="797" type="jump" coverage="100%" />
+                <condition number="812" type="jump" coverage="100%" />
+                <condition number="830" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="129" hits="4" branch="False" />
+            <line number="132" hits="5" branch="True" condition-coverage="100% (10/10)">
+              <conditions>
+                <condition number="886" type="jump" coverage="100%" />
+                <condition number="891" type="jump" coverage="100%" />
+                <condition number="906" type="jump" coverage="100%" />
+                <condition number="921" type="jump" coverage="100%" />
+                <condition number="939" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="133" hits="3" branch="False" />
+            <line number="136" hits="3" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="979" type="jump" coverage="100%" />
+                <condition number="994" type="jump" coverage="100%" />
+                <condition number="1012" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="137" hits="2" branch="False" />
+            <line number="140" hits="5" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="1046" type="jump" coverage="100%" />
+                <condition number="1055" type="jump" coverage="100%" />
+                <condition number="1070" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="142" hits="0" branch="False" />
+            <line number="145" hits="17" branch="False" />
+            <line number="149" hits="19" branch="True" condition-coverage="83.33% (5/6)">
+              <conditions>
+                <condition number="2" type="jump" coverage="100%" />
+                <condition number="18" type="jump" coverage="100%" />
+                <condition number="36" type="jump" coverage="50%" />
+              </conditions>
+            </line>
+            <line number="152" hits="13" branch="True" condition-coverage="100% (6/6)">
+              <conditions>
+                <condition number="1" type="jump" coverage="100%" />
+                <condition number="5" type="jump" coverage="100%" />
+                <condition number="13" type="jump" coverage="100%" />
+              </conditions>
+            </line>
+            <line number="153" hits="13" branch="False" />
+            <line number="155" hits="4" branch="False" />
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>

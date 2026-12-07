@@ -1,0 +1,411 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "elasticsearch-data",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "2Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "elasticsearch",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "elasticsearch"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "elasticsearch"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "elasticsearch",
+                "image": "docker.elastic.co/elasticsearch/elasticsearch:8.17.0",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "containerPort": 9200
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "discovery.type",
+                    "value": "single-node"
+                  },
+                  {
+                    "name": "xpack.security.enabled",
+                    "value": "false"
+                  },
+                  {
+                    "name": "ES_JAVA_OPTS",
+                    "value": "-Xms256m -Xmx256m"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "1Gi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/usr/share/elasticsearch/data"
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/_cluster/health",
+                    "port": 9200
+                  },
+                  "initialDelaySeconds": 30,
+                  "periodSeconds": 10,
+                  "timeoutSeconds": 5
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "elasticsearch-data"
+                }
+              }
+            ],
+            "securityContext": {
+              "fsGroup": 1000
+            }
+          }
+        },
+        "strategy": {
+          "type": "Recreate"
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "elasticsearch",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "selector": {
+          "app": "elasticsearch"
+        },
+        "ports": [
+          {
+            "name": "port-9200",
+            "port": 9200,
+            "targetPort": 9200
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "logstash-pipeline",
+        "namespace": "pulseforms"
+      },
+      "data": {
+        "logstash.conf": "input { beats { port => 5044 } }\nfilter { json { source => \"message\" skip_on_invalid_json => true } if [@t] { date { match => [\"@t\", \"ISO8601\"] } } }\noutput { elasticsearch { hosts => [\"http://elasticsearch:9200\"] index => \"pulseforms-%{+YYYY.MM.dd}\" } }\n"
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "logstash",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "logstash"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "logstash"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "logstash",
+                "image": "docker.elastic.co/logstash/logstash:8.17.0",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "containerPort": 5044
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "LS_JAVA_OPTS",
+                    "value": "-Xms128m -Xmx256m"
+                  },
+                  {
+                    "name": "XPACK_MONITORING_ENABLED",
+                    "value": "false"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "pipeline",
+                    "mountPath": "/usr/share/logstash/pipeline"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "pipeline",
+                "configMap": {
+                  "name": "logstash-pipeline"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "logstash",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "selector": {
+          "app": "logstash"
+        },
+        "ports": [
+          {
+            "name": "port-5044",
+            "port": 5044,
+            "targetPort": 5044
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "kibana",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "kibana"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "kibana"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "kibana",
+                "image": "docker.elastic.co/kibana/kibana:8.17.0",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "containerPort": 5601
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "ELASTICSEARCH_HOSTS",
+                    "value": "http://elasticsearch:9200"
+                  },
+                  {
+                    "name": "NODE_OPTIONS",
+                    "value": "--max-old-space-size=384"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "kibana",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "selector": {
+          "app": "kibana"
+        },
+        "ports": [
+          {
+            "name": "port-5601",
+            "port": 5601,
+            "targetPort": 5601
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "filebeat-config",
+        "namespace": "pulseforms"
+      },
+      "data": {
+        "filebeat.yml": "filebeat.inputs:\n  - type: filestream\n    id: pulseforms-api\n    paths: [\"/var/log/containers/api-*_pulseforms_api-*.log\"]\n    parsers: [{container: {stream: stdout, format: cri}}]\n    prospector.scanner.symlinks: true\n    processors: [{add_fields: {target: '', fields: {service: pulseforms-api}}}]\n  - type: filestream\n    id: pulseforms-worker\n    paths: [\"/var/log/containers/worker-*_pulseforms_worker-*.log\"]\n    parsers: [{container: {stream: stdout, format: cri}}]\n    prospector.scanner.symlinks: true\n    processors: [{add_fields: {target: '', fields: {service: pulseforms-worker}}}]\n  - type: filestream\n    id: pulseforms-realtime\n    paths: [\"/var/log/containers/realtime-*_pulseforms_realtime-*.log\"]\n    parsers: [{container: {stream: stdout, format: cri}}]\n    prospector.scanner.symlinks: true\n    processors: [{add_fields: {target: '', fields: {service: pulseforms-realtime}}}]\noutput.logstash:\n  hosts: [\"logstash:5044\"]\nlogging.level: warning\n"
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "DaemonSet",
+      "metadata": {
+        "name": "filebeat",
+        "namespace": "pulseforms"
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app": "filebeat"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "filebeat"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "filebeat",
+                "image": "docker.elastic.co/beats/filebeat:8.17.0",
+                "imagePullPolicy": "IfNotPresent",
+                "args": [
+                  "-e",
+                  "--strict.perms=false"
+                ],
+                "securityContext": {
+                  "runAsUser": 0,
+                  "allowPrivilegeEscalation": false
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "25m",
+                    "memory": "64Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "256Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "config",
+                    "mountPath": "/usr/share/filebeat/filebeat.yml",
+                    "subPath": "filebeat.yml",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "logs",
+                    "mountPath": "/var/log",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "state",
+                    "mountPath": "/usr/share/filebeat/data"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "filebeat-config"
+                }
+              },
+              {
+                "name": "logs",
+                "hostPath": {
+                  "path": "/var/log"
+                }
+              },
+              {
+                "name": "state",
+                "hostPath": {
+                  "path": "/var/lib/pulseforms-filebeat",
+                  "type": "DirectoryOrCreate"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

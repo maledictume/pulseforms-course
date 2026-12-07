@@ -1,0 +1,28 @@
+  [coverlet] _mapping file name: 'CoverletSourceRootsMapping_PulseForms.Tests'
+Тестовый запуск для C:\Users\IVAN\Documents\Codex\2026-10-23\https-docs-google-com-document-d-2\outputs\PulseForms\tests\PulseForms.Tests\bin\Release\net10.0\PulseForms.Tests.dll (.NETCoreApp,Version=v10.0)
+Версия VSTest 18.0.1 (x64)
+
+Запуск выполнения тестов; подождите...
+Общее количество тестовых файлов (1), соответствующих указанному шаблону.
+Внимание! Перезапись файла с результатами: C:\Users\IVAN\Documents\Codex\2026-10-23\https-docs-google-com-document-d-2\outputs\PulseForms\tests\PulseForms.Tests\TestResults\refactor.trx
+Файл результатов: C:\Users\IVAN\Documents\Codex\2026-10-23\https-docs-google-com-document-d-2\outputs\PulseForms\tests\PulseForms.Tests\TestResults\refactor.trx
+
+Пройден!   : не пройдено     0, пройдено    67, пропущено     0, всего    67, длительность 51 s. - PulseForms.Tests.dll (net10.0)
+  [coverlet] 
+  Calculating coverage result...
+   Generating report 'C:\Users\IVAN\Documents\Codex\2026-10-23\https-docs-google-com-document-d-2\outputs\PulseForms\artifacts\coverage\coverage.cobertura.xml'
+
++-------------------+--------+--------+--------+
+| Module            | Line   | Branch | Method |
++-------------------+--------+--------+--------+
+| PulseForms.Domain | 94.64% | 86.58% | 100%   |
++-------------------+--------+--------+--------+
+
++---------+--------+--------+--------+
+|         | Line   | Branch | Method |
++---------+--------+--------+--------+
+| Total   | 94.64% | 86.58% | 100%   |
++---------+--------+--------+--------+
+| Average | 94.64% | 86.58% | 100%   |
++---------+--------+--------+--------+
+

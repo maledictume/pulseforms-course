@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-23T09:07:34.0661532+00:00",
+  "baseUrl": "http://localhost:8080",
+  "adminAuthentication": "pass",
+  "surveyId": "e1d5e175-d11f-4161-91a3-01a53e6f48ad",
+  "publish": "pass",
+  "response": "pass",
+  "quizScore": 1,
+  "totalResponses": 1,
+  "rabbitWorkerNotification": "pass",
+  "automaticClose": "Closed",
+  "health": 200
+}

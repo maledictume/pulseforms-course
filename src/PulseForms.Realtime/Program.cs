@@ -1,0 +1,10 @@
+using PulseForms.Domain;
+using PulseForms.Infrastructure;
+using PulseForms.Realtime;
+var builder = WebApplication.CreateBuilder(args);
+builder.AddDefaults("pulseforms-realtime"); builder.AddDatabase<RealtimeDb>("realtime");
+builder.AddMessaging<RealtimeDb>(x => x.AddConsumer<NotificationConsumer>());
+builder.Services.AddRealtimeApplication();
+var app = builder.Build(); app.UseDefaults(); app.MapControllers();
+app.MapHub<NotificationsHub>("/realtime/hub", o => o.CloseOnAuthenticationExpiration = true);
+await app.InitializeDatabase<RealtimeDb>(); app.Run();
