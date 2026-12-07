@@ -1,6 +1,7 @@
 filebeat.autodiscover:
   providers:
     - type: docker
+      labels.dedot: true
       hints.enabled: false
       templates:
         - condition:
@@ -15,3 +16,4 @@ filebeat.autodiscover:
 output.logstash:
   hosts: [logstash:5044]
 logging.level: warning
+logging.metrics.enabled: false

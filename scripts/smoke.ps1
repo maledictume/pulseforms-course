@@ -1,9 +1,13 @@
-param([string]$BaseUrl = 'http://localhost:8080')
+param(
+  [string]$BaseUrl = 'http://localhost:8080',
+  [string]$EnvFile = '.env',
+  [string]$Origin = $BaseUrl
+)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $values = @{}
-Get-Content '.env' | ForEach-Object { if ($_ -match '^([^#=]+)=(.*)$') { $values[$matches[1]] = $matches[2] } }
-$headers = @{ Origin = $BaseUrl }
+Get-Content -LiteralPath $EnvFile | ForEach-Object { if ($_ -match '^([^#=]+)=(.*)$') { $values[$matches[1]] = $matches[2] } }
+$headers = @{ Origin = $Origin }
 $loginBody = @{ login = $values.ADMIN_LOGIN; password = $values.ADMIN_PASSWORD } | ConvertTo-Json
 $null = Invoke-RestMethod "$BaseUrl/api/auth/login" -Method Post -ContentType 'application/json' -Body $loginBody -Headers $headers -SessionVariable session
 $definition = @{

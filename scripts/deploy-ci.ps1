@@ -44,6 +44,16 @@ try {
     foreach($service in $services) { kubectl --context $Profile -n pulseforms rollout status "deployment/$service" --timeout=300s; Check-Exit }
     kubectl --context $Profile -n pulseforms rollout status statefulset/postgres --timeout=300s; Check-Exit
     kubectl --context $Profile -n pulseforms rollout status statefulset/rabbitmq --timeout=300s; Check-Exit
+    $forward=Start-Process kubectl -ArgumentList @('--context',$Profile,'-n','pulseforms','port-forward','service/web','19080:80') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $overlay 'port-forward.log') -RedirectStandardError (Join-Path $overlay 'port-forward-error.log')
+    try {
+        $ready=$false
+        for($attempt=0;$attempt -lt 30;$attempt++) {
+            try { $null=Invoke-WebRequest 'http://localhost:19080/health/ready' -TimeoutSec 2; $ready=$true; break } catch { Start-Sleep -Seconds 1 }
+        }
+        if(-not $ready) { throw 'Post-deployment readiness failed.' }
+        & ./scripts/smoke.ps1 -BaseUrl 'http://localhost:19080' -EnvFile $secretFile -Origin 'http://localhost:8080'
+    }
+    finally { if(-not $forward.HasExited) { Stop-Process -Id $forward.Id } }
     Write-Output "Deployed tested revision $Revision to $Profile."
 }
 finally {
