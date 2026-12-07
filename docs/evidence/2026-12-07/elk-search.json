@@ -1,0 +1,26 @@
+{
+  "total": {
+    "value": 3,
+    "relation": "eq"
+  },
+  "records": [
+    {
+      "@t": "2026-12-07T18:58:42.0415900Z",
+      "service": "pulseforms-api",
+      "traceId": "41f2208212bb37e721974bf81036d9c7",
+      "correlationId": "defense-1ebe52ce-3cf2-4bd7-a9e9-6a826a3bf5f4"
+    },
+    {
+      "@t": "2026-12-07T18:58:42.4568013Z",
+      "service": "pulseforms-realtime",
+      "traceId": "41f2208212bb37e721974bf81036d9c7",
+      "correlationId": "defense-1ebe52ce-3cf2-4bd7-a9e9-6a826a3bf5f4"
+    },
+    {
+      "@t": "2026-12-07T18:58:42.4557033Z",
+      "service": "pulseforms-realtime",
+      "traceId": "41f2208212bb37e721974bf81036d9c7",
+      "correlationId": "defense-1ebe52ce-3cf2-4bd7-a9e9-6a826a3bf5f4"
+    }
+  ]
+}

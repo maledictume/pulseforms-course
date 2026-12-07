@@ -1,34 +1,24 @@
-# Результаты проверки — 24.11.2026
+# Проверка финальной версии — 08.12.2026
 
-## Актуальный код после рефакторинга
+Проверены исходники после code-review, чистая Docker-сборка и работающие компоненты. Исторический отчёт прошлого спринта сохранён в [validation-2026-11-24.md](validation-2026-11-24.md).
 
 | Проверка | Результат |
 | --- | --- |
-| .NET Release build | Успешно, 0 предупреждений / 0 ошибок |
-| Unit + integration | 67 / 67, без пропусков: 52 unit-cases, 15 integration-сценариев |
-| Покрытие PulseForms.Domain | 94.64% строк, 86.58% ветвей; порог 60% выполнен |
-| Frontend | ESLint, 2 Vitest-теста, TypeScript/Vite build — успешно |
-| Restore | Lockfiles обновлены, dotnet restore --locked-mode прошёл |
-| EF migration checks | Во всех трёх сервисах нет незаписанных изменений модели |
+| .NET Release, анализаторы | Успешно, 0 ошибок / 0 предупреждений |
+| Unit + integration | 77 passed, 0 failed, 0 skipped; настоящие PostgreSQL и RabbitMQ в Testcontainers |
+| Domain coverage | 94,64% строк / 86,58% ветвей; порог CI — 60% строк бизнес-логики |
+| Frontend | ESLint, 4 Vitest-теста, TypeScript/Vite production build — успешно |
+| Docker | Все четыре образа собраны стандартными Dockerfile; приложения обновлены через Compose |
+| Compose smoke | Вход, создание/публикация, ответ, балл, уведомление Worker, закрытие по дедлайну — успешно |
+| SignalR end-to-end | Настоящий WebSocket; ответ участника → уведомление автора → HTTP receipt 204 |
+| Сквозная трасса | Один traceId на API → RabbitMQ → Worker → DB → Realtime → SignalR → receipt; в Jaeger 93 span, три сервиса |
+| ELK | Filebeat → Logstash → Elasticsearch: найдены JSON-логи по correlationId/traceId; Kibana доступна, Data View создан |
+| K8s ELK overlay | Kubernetes API принял все ресурсы в server dry-run; этот дополнительный overlay в кластере не запускался |
 
-Новые интеграционные проверки подтверждают HTTP Location/статусы/валидацию после переноса на контроллеры; сохранение Failed/Attempts и активной Close lease при голосовании; отсутствие доставки до коммита и после rollback; retry после транспортной ошибки; SQL-пагинацию 105 текстов и полный CSV с защитой формул; получение уведомления настоящим SignalR WebSocket-клиентом с JWT и отказ неавторизованному клиенту.
+Доказательства: [live-trace.json](evidence/2026-12-07/live-trace.json), [jaeger-trace.json](evidence/2026-12-07/jaeger-trace.json), [elk-search.json](evidence/2026-12-07/elk-search.json), [compose-smoke.json](evidence/2026-12-07/compose-smoke.json), [test-summary.json](evidence/2026-12-07/test-summary.json).
 
-Исходные доказательства: evidence/refactor-tests.trx, evidence/refactor-test-output.txt, evidence/coverage.cobertura.xml, evidence/test-summary.json. Покрытие относится к Domain, а не ко всему backend. Тесты используют временные PostgreSQL/RabbitMQ; работающие пользовательские базы не очищаются.
+Публичный репозиторий: https://github.com/maledictume/pulseforms-course. Полный внешний pipeline завершился успешно: [build/test/lint → четыре Docker builds и GHCR push → deploy → smoke](https://github.com/maledictume/pulseforms-course/actions/runs/47896651282). Развёрнута ревизия `e0079142942d4d72c83220233469d0206f04d71d`; результаты [github-cd.json](evidence/2026-12-07/github-cd.json) и [kubernetes-smoke.json](evidence/2026-12-07/kubernetes-smoke.json). В main включена защита: PR и пять успешных CI checks, force push запрещён. После переноса receipt в InboxService сквозной интеграционный тест повторно прошёл; финальный PR повторяет полный CI.
 
-## Ограничения проверки
+Покрытие относится к PulseForms.Domain, а не ко всему backend. Testcontainers создаёт отдельные базы и брокер, пользовательские данные не очищаются. Полный ELK проверен в Compose; базовый minikube содержит приложения, PostgreSQL, RabbitMQ, Prometheus и Jaeger. Для одновременного запуска дополнительного ELK в Kubernetes требуется больший бюджет памяти.
 
-- Полная стандартная Docker-сборка остановилась из-за DNS внутри Docker: archive.ubuntu.com/security.ubuntu.com недоступны при установке libgssapi. Для локального запуска новые dotnet publish/готовый web dist упакованы в имеющиеся рабочие образы без внешних загрузок. Основные Dockerfile сохранены для обычной сборки при рабочей сети. Это не следует представлять как успешный чистый Docker build с нуля.
-- Внешний GitHub Actions, публикация GHCR и CD через self-hosted runner не подключены; полный ELK-профиль не запускался. Этот рефакторинг не закрывает эти внешние пункты регламента.
-- SignalR-доставка имеет семантику повторяемой попытки отправки на Hub; подтверждения приёма браузером нет. Постоянный inbox восстанавливается после reconnect. Для нескольких Realtime-реплик нужен backplane.
-- Старые проверки и снимки сохранены в validation-2026-10-23.md и ui-evidence; они не заменяют доказательства новой версии.
-
-Изменения и карта кода: refactoring.md.
-
-## Работающий Docker Compose
-
-Обновлённые API/Worker/Realtime/Web запущены на существующих томах. Smoke-проверка прошла: JWT-вход администратора, создание и публикация, ответ 1/1 балл, сводка, уведомление и автоматическое закрытие; health HTTP 200. Доказательство: evidence/compose-smoke-refactor.json.
-
-
-## Обновлённый minikube
-
-Образы новой версии загружены в существующий профиль pulseforms; выполнены rollout API/Worker/Realtime/Web и аддитивная миграция Realtime. Все восемь компонентов 1/1 Ready. Реальный smoke на localhost:18080 подтвердил вход, публикацию, оценку 1/1, сводку, уведомление и автоматическое закрытие. Доказательство: evidence/kubernetes-smoke-refactor.json.
+Подтверждение SignalR означает receipt от клиента. Доставка использует повторяемые попытки и постоянный inbox; обещания exactly-once для сети нет. Realtime развёрнут в одной реплике; нескольким репликам нужен backplane. Панели наблюдаемости — локальные учебные стенды.
