@@ -9,3 +9,7 @@ indent_size = 2
 indent_size = 4
 dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:warning
+
+# EF scaffolds block namespaces; preserve generated migrations without relaxing application rules.
+[**/Migrations/*.cs]
+generated_code = true
