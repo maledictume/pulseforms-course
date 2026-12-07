@@ -6,6 +6,72 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
+        description: Deploy to the dedicated self-hosted minikube runner
+        type: boolean
+        default: false
+permissions: {contents: read}
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-test-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '10.0.x'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: dotnet restore --locked-mode
+      - run: dotnet build --no-restore -c Release -warnaserror
+      - name: Unit and real PostgreSQL/RabbitMQ integration tests; business coverage > 60%
+        run: dotnet test --no-build -c Release -p:CollectCoverage=true -p:CoverletOutputFormat=cobertura '-p:Include=[PulseForms.Domain]*' -p:Threshold=60 -p:ThresholdType=line -p:CoverletOutput=../../artifacts/coverage/ --logger trx
+      - name: C# whitespace lint
+        run: dotnet format whitespace --verify-no-changes --no-restore
+      - name: Frontend build and lint
+        working-directory: web
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            artifacts/coverage/**
+            tests/**/TestResults/**
+  docker-build-push:
+    needs: build-test-lint
+    runs-on: ubuntu-latest
+    permissions: {contents: read, packages: write}
+    strategy:
+      matrix:
+        service: [Api, Worker, Realtime, Web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - id: image
+        shell: bash
+        run: |
+          repo="${GITHUB_REPOSITORY,,}"
+          service="${{ matrix.service }}"
+          echo "tag=ghcr.io/${repo}/${service,,}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          if [[ "$service" == Web ]]; then echo "context=./web" >> "$GITHUB_OUTPUT"; echo "file=./web/Dockerfile" >> "$GITHUB_OUTPUT"; else echo "context=." >> "$GITHUB_OUTPUT"; echo "file=./Dockerfile" >> "$GITHUB_OUTPUT"; fi
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with: {registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ steps.image.outputs.context }}
+          file: ${{ steps.image.outputs.file }}
+          build-args: SERVICE=${{ matrix.service }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.image.outputs.tag }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+  deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
     needs: docker-build-push
     runs-on: [self-hosted, Windows, pulseforms-minikube]
