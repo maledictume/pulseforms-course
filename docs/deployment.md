@@ -72,3 +72,5 @@ Pipeline не создаёт облачные ресурсы и не требу�
 
 
 Дополнительный ELK для Kubernetes: `kubectl --context pulseforms apply -k infra/k8s/elk`. Нужны дополнительная память и скачивание четырёх Elastic-образов. Базовые 4 GB рассчитаны на стенд без ELK; overlay проверен server dry-run, живой ELK в этой сдаче проверен через Compose.
+
+Readiness возвращает 503 и при Degraded зависимостях. Liveness приложения проверяет только жизнь процесса. RabbitMQ использует TCP probes и ограниченные Erlang schedulers, чтобы проверка не перегружала маленький minikube. Smoke имеет отдельный асинхронный бюджет 150 секунд, включая возможную lease предыдущего Worker.

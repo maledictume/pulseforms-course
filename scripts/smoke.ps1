@@ -1,7 +1,8 @@
 param(
   [string]$BaseUrl = 'http://localhost:8080',
   [string]$EnvFile = '.env',
-  [string]$Origin = $BaseUrl
+  [string]$Origin = $BaseUrl,
+  [ValidateRange(30,300)][int]$TimeoutSeconds = 150
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -20,7 +21,7 @@ $created = Invoke-RestMethod "$BaseUrl/api/surveys/" -Method Post -ContentType '
 $id = $created.id
 $null = Invoke-RestMethod "$BaseUrl/api/surveys/$id/status" -Method Post -ContentType 'application/json' -Body (@{ status = 'Published'; version = $created.version } | ConvertTo-Json) -WebSession $session -Headers $headers
 $reply = Invoke-RestMethod "$BaseUrl/api/public/$id/responses" -Method Post -ContentType 'application/json' -Body (@{ answers = @(@{ questionId = 'q'; choiceIds = @('a'); text = $null; fileId = $null }) } | ConvertTo-Json -Depth 5) -WebSession $session -Headers $headers
-$deadline = [DateTimeOffset]::UtcNow.AddSeconds(35)
+$deadline = [DateTimeOffset]::UtcNow.AddSeconds($TimeoutSeconds)
 do {
   $inbox = Invoke-RestMethod "$BaseUrl/realtime/inbox" -WebSession $session
   $survey = Invoke-RestMethod "$BaseUrl/api/surveys/$id" -WebSession $session
@@ -28,7 +29,7 @@ do {
   if ($notice -and $survey.status -eq 'Closed') { break }
   Start-Sleep -Seconds 1
 } while ([DateTimeOffset]::UtcNow -lt $deadline)
-if (-not $notice -or $survey.status -ne 'Closed' -or $reply.score -ne 1) { throw 'Smoke test failed: notification, close or scoring.' }
+if (-not $notice -or $survey.status -ne 'Closed' -or $reply.score -ne 1) { throw "Smoke test failed: notification=$([bool]$notice), status=$($survey.status), score=$($reply.score), survey=$id." }
 $result = Invoke-RestMethod "$BaseUrl/api/public/$id/results" -WebSession $session
 [pscustomobject]@{
   checkedAt = [DateTimeOffset]::UtcNow.ToString('O'); baseUrl = $BaseUrl; adminAuthentication = 'pass'
