@@ -58,9 +58,13 @@ spec:
               valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: RABBITMQ_USER}}
             - name: RABBITMQ_DEFAULT_PASS
               valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: RABBITMQ_PASSWORD}}
+            - {name: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS, value: "+S 2:2 +A 4"}
+            - {name: RABBITMQ_CTL_ERL_ARGS, value: "+S 1:1 +A 1"}
           resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 768Mi}}
-          readinessProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, initialDelaySeconds: 15, periodSeconds: 10, timeoutSeconds: 10}
-          livenessProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, initialDelaySeconds: 60, periodSeconds: 20, timeoutSeconds: 10}
+          # TCP probes avoid starting another Erlang VM on every check in a small minikube node.
+          startupProbe: {tcpSocket: {port: 5672}, periodSeconds: 5, timeoutSeconds: 3, failureThreshold: 60}
+          readinessProbe: {tcpSocket: {port: 5672}, periodSeconds: 5, timeoutSeconds: 3}
+          livenessProbe: {tcpSocket: {port: 5672}, periodSeconds: 20, timeoutSeconds: 3, failureThreshold: 6}
           volumeMounts:
             - {name: data, mountPath: /var/lib/rabbitmq}
             - {name: plugins, mountPath: /etc/rabbitmq/enabled_plugins, subPath: enabled_plugins}

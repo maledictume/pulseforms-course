@@ -5,6 +5,7 @@
 | Найденная проблема | Изменение | Проверка |
 | --- | --- | --- |
 | Nginx отвечал SPA-страницей 200 на readiness | `/health/ready` проксируется к настоящему API health check | Readiness обновлённого Compose и smoke |
+| RabbitMQ перезапускался от тяжёлой exec-liveness, а Degraded давал readiness 200 | TCP probes, ограничение Erlang schedulers, HTTP 503 при Degraded, 5-секундные HTTP probes | Regression: ready=503 / live=200; реальный rollout и post-deploy smoke |
 | Неудачный первоначальный старт SignalR оставлял вкладку без подписки | Повтор подключения каждые 5 секунд, отмена при размонтировании | TypeScript build; транспорт проверен E2E |
 | CorrelationId терялся на границах очереди и отложенных задач | `OperationContext`, publish/consume filters, OperationId в контрактах, сохранение контекста доставки | Unit и интеграционный сценарий; одинаковые идентификаторы в живой трассе |
 | Отправка на Hub не давала доказательства получения клиентом | Защищённый `/realtime/inbox/{id}/received`, поля ReceivedAt/CorrelationId, клиентский receipt с traceparent | WebSocket E2E, чужому пользователю 404, повторный receipt не меняет дату |

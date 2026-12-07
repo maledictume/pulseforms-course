@@ -16,7 +16,7 @@
 | Логи → ELK | Serilog JSON stdout с service/correlationId/traceId; Filebeat → Logstash → Elasticsearch → Kibana; живое доказательство поиска в evidence |
 | Prometheus | `/metrics` у трёх сервисов, HTTP duration/status, Jobs duration/pending, RabbitMQ queue metrics; конфигурации Compose/K8s |
 | OpenTelemetry → Jaeger | ASP.NET/HttpClient/MassTransit/Npgsql, trace context в RabbitMQ и SignalR; сохранён живой пример API → Worker → DB и receipt |
-| CI | PR/main: locked restore, Release build с анализаторами и warnings-as-errors, 77 backend tests, coverage gate >60%, C# whitespace, frontend lint/4 tests/build, четыре Docker builds |
+| CI | PR/main: locked restore, Release build с анализаторами и warnings-as-errors, 78 backend tests, coverage gate >60%, C# whitespace, frontend lint/4 tests/build, четыре Docker builds |
 | CD | GHCR SHA tags → выделенный Windows self-hosted runner → image preload → apply kustomize → rollout → настоящий smoke-сценарий; manual deploy на main |
 | Unit и integration | Реальные PostgreSQL/RabbitMQ в Testcontainers, REST + consumers + Jobs + SignalR; Domain 94,64% строк |
 | Валидация и ошибки | Domain/DTO validation; общий middleware Problem Details; 401/403/404 и контроль владельца; ограничение частоты запросов |

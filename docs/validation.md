@@ -5,7 +5,7 @@
 | Проверка | Результат |
 | --- | --- |
 | .NET Release, анализаторы | Успешно, 0 ошибок / 0 предупреждений |
-| Unit + integration | 77 passed, 0 failed, 0 skipped; настоящие PostgreSQL и RabbitMQ в Testcontainers |
+| Unit + integration | 78 passed, 0 failed, 0 skipped; настоящие PostgreSQL и RabbitMQ в Testcontainers |
 | Domain coverage | 94,64% строк / 86,58% ветвей; порог CI — 60% строк бизнес-логики |
 | Frontend | ESLint, 4 Vitest-теста, TypeScript/Vite production build — успешно |
 | Docker | Все четыре образа собраны стандартными Dockerfile; приложения обновлены через Compose |
@@ -22,3 +22,7 @@
 Покрытие относится к PulseForms.Domain, а не ко всему backend. Testcontainers создаёт отдельные базы и брокер, пользовательские данные не очищаются. Полный ELK проверен в Compose; базовый minikube содержит приложения, PostgreSQL, RabbitMQ, Prometheus и Jaeger. Для одновременного запуска дополнительного ELK в Kubernetes требуется больший бюджет памяти.
 
 Подтверждение SignalR означает receipt от клиента. Доставка использует повторяемые попытки и постоянный inbox; обещания exactly-once для сети нет. Realtime развёрнут в одной реплике; нескольким репликам нужен backplane. Панели наблюдаемости — локальные учебные стенды.
+
+## Стабильность readiness при деплое
+
+Повторный CD выявил перезапуск RabbitMQ из-за таймаута exec-liveness под нагрузкой minikube и HTTP 200 для MassTransit Degraded. Исправление: TCP startup/readiness/liveness RabbitMQ без отдельной Erlang VM на каждый probe, ограничение schedulers, timeout 5 секунд у HTTP probes, HTTP 503 для Degraded dependency при сохранении live=200. Новый регрессионный тест и сквозной SignalR-тест прошли локально. Полный набор теперь содержит 78 тестов; PR и следующий CD повторяют проверки. Smoke ожидает асинхронный результат до 150 секунд, учитывая двухминутную Job lease, и сообщает конкретно отсутствующее условие.

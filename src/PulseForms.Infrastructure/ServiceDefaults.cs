@@ -40,7 +40,11 @@ public static class ServiceDefaults
         });
         app.UseMiddleware<RequestPolicyMiddleware>(); app.UseAuthentication(); app.UseAuthorization();
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = r => r.Tags.Contains("live") });
-        app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = r => !r.Tags.Contains("live") });
+        app.MapHealthChecks("/health/ready", new HealthCheckOptions
+        {
+            Predicate = r => !r.Tags.Contains("live"),
+            ResultStatusCodes = { [HealthStatus.Degraded] = StatusCodes.Status503ServiceUnavailable }
+        });
         app.MapPrometheusScrapingEndpoint("/metrics");
     }
     public static Guid UserId(this ClaimsPrincipal user) => Guid.TryParse(user.FindFirstValue("sub"), out var id)
