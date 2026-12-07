@@ -1,3 +1,5 @@
+> Исторический документ. Финальные изменения: [final-review.md](final-review.md); текущая матрица: [requirements-final.md](requirements-final.md); проверенные результаты: [validation.md](validation.md).
+
 > Исторический аудит от 23.10.2026. После рефакторинга 24.11.2026 структура кода, feature flags, агрегация и доставка/тестирование SignalR изменены. Актуальное описание — в refactoring.md, результаты — в validation.md.
 
 # Проверка соответствия требованиям курса — 23.10.2026
@@ -119,4 +121,3 @@
 5. Обновить доказательства и предъявить исходные отчёты, не выдавая конфигурацию за выполненный запуск.
 
 Основные доказательства: [предыдущий отчёт проверок](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/validation.md), [отчёт покрытия](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/evidence/coverage.cobertura.xml), [Kubernetes smoke](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/evidence/kubernetes-smoke.json), [Jaeger trace](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/evidence/worker-traces.json).
-

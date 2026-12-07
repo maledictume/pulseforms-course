@@ -130,7 +130,7 @@ flowchart LR
 {"answers":[{"questionId":"q1","choiceIds":["a"],"text":null,"fileId":null}]}
 ```
 
-Все три сервиса слушают `0.0.0.0:80`, имеют `/health/live`, `/health/ready`, `/metrics`. Метрики и health бэкенда не проксируются наружу через Nginx. В K8s ими пользуются probes и Prometheus.
+Все три сервиса слушают `0.0.0.0:80`, имеют `/health/live`, `/health/ready`, `/metrics`. Метрики бэкенда не проксируются наружу через Nginx; `/health/ready` сайта проверяет готовность API. В K8s ими пользуются probes и Prometheus.
 
 ## Очереди и надёжность
 
@@ -169,16 +169,16 @@ dotnet test --filter 'Category=Integration'
 Требуются `minikube`, `kubectl`, Docker; рекомендуется не менее 4 GB памяти для кластера без ELK.
 
 ```powershell
-minikube start --driver=docker --memory=4096
+minikube start --profile pulseforms --driver=docker --memory=4096
 ./scripts/deploy-minikube.ps1
-kubectl -n pulseforms port-forward service/web 8080:80
+kubectl --context pulseforms -n pulseforms port-forward service/web 8080:80
 ```
 
 Ручной вариант описан в [deployment.md](docs/deployment.md). Секрет создаётся из локального `.env`, не включён в YAML. Для другого адреса сайта измените `PublicOrigin` в ConfigMap, затем перезапустите Deployments. В манифестах есть ресурсы, startup/liveness/readiness probes и PVC для PostgreSQL/RabbitMQ. Realtime работает в одной реплике: для нескольких реплик нужен SignalR backplane или отдельная маршрутизация клиентов.
 
 ## CI/CD
 
-`.github/workflows/ci.yml`: каждый PR проходит restore с lock-файлами → build + анализаторы → unit/integration + coverage → C# whitespace lint → frontend lint/build → Docker build четырёх образов. На `main` и manual run образы отправляются в GHCR под неизменяемым commit SHA. Deploy запускается вручную на выделенном self-hosted runner `pulseforms-minikube`, использует GitHub environment `course-demo` и секрет `PULSEFORMS_ENV` (содержимое `.env`). Без репозитория, runner и GitHub secrets внешний CI/CD не запускается автоматически; конфигурация готова к подключению.
+`.github/workflows/ci.yml`: каждый PR проходит restore с lock-файлами → build + анализаторы → unit/integration + coverage → C# whitespace lint → frontend lint/build → Docker build четырёх образов. На `main` и manual run образы отправляются в GHCR под неизменяемым commit SHA. Deploy запускается вручную на выделенном self-hosted runner `pulseforms-minikube`, использует GitHub environment `course-demo` и секрет `PULSEFORMS_ENV` (содержимое `.env`). Репозиторий и runner подключены: [GitHub Actions](https://github.com/maledictume/pulseforms-course/actions). После apply pipeline ждёт rollout и выполняет smoke-тест реального опроса. Для CD компьютер с выделенным runner должен быть включён, а minikube — запущен.
 
 ## Осознанные границы учебной реализации
 
@@ -195,3 +195,6 @@ kubectl -n pulseforms port-forward service/web 8080:80
 HTTP использует контроллеры; сценарии вынесены в Application, сложные запросы и блокировки — в Persistence, сущности и EF configurations разделены. Worker разделён на планировщик/claim/исполнение/обработчики; Realtime отправляет уведомления отдельным исполнителем после коммита. Контракты сообщений находятся в PulseForms.Contracts.
 
 Карта файлов, совместимость, новые настройки и аддитивная миграция: [refactoring.md](docs/refactoring.md). Актуальные результаты проверок: [validation.md](docs/validation.md).
+
+
+Финальная проверка регламента: [requirements-final.md](docs/requirements-final.md). Изменения после code-review: [final-review.md](docs/final-review.md).

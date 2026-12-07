@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-07T18:58:42.458Z",
+  "surveyId": "92bb623b-5b54-45d8-b142-fc5bf4d3218b",
+  "notificationId": "153dcde4-a958-4e39-a72f-72707ac5816a",
+  "correlationId": "defense-1ebe52ce-3cf2-4bd7-a9e9-6a826a3bf5f4",
+  "apiTraceId": "41f2208212bb37e721974bf81036d9c7",
+  "notificationTraceId": "41f2208212bb37e721974bf81036d9c7",
+  "receiptTraceId": "41f2208212bb37e721974bf81036d9c7",
+  "websocket": "pass",
+  "receiptStatus": 204
+}

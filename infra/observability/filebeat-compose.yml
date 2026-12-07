@@ -5,8 +5,8 @@ filebeat.autodiscover:
       hints.enabled: false
       templates:
         - condition:
-            equals:
-              docker.container.labels.com_docker_compose_project: pulseforms
+            regexp:
+              docker.container.name: '^pulseforms-(api|worker|realtime)-[0-9]+$'
           config:
             - type: filestream
               id: container-${data.docker.container.id}

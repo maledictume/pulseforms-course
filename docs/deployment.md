@@ -4,7 +4,7 @@
 
 На Windows основной запуск — двойной щелчок по `START.cmd` либо одна команда `.\START.cmd` из папки проекта. Он использует встроенный Windows PowerShell 5.1, при необходимости запускает Docker Desktop, находит доступный Compose, сохраняет существующий `.env`, поднимает стенд и открывает сайт после проверок готовности.
 
-Готовые образы используются без пересборки. `.\START.cmd -Build` собирает обновлённый код; при отсутствии образов сборка включается автоматически. Первый запуск/пересборка требует Интернета; известная DNS-проблема Docker может помешать этому. Обычный запуск существующих образов не запускает сборку. `-NoBrowser` отключает открытие браузера; `-TimeoutSeconds 300` увеличивает ожидание Docker/готовности.
+Готовые образы используются без пересборки. `.\START.cmd -Build` собирает обновлённый код; при отсутствии образов сборка включается автоматически. Первый запуск/пересборка требует Интернета; при проблемах DNS Docker нужно восстановить сетевой доступ к registry/NuGet/npm/apt. Обычный запуск существующих образов не запускает сборку. `-NoBrowser` отключает открытие браузера; `-TimeoutSeconds 300` увеличивает ожидание Docker/готовности.
 
 `scripts/init.ps1` (PowerShell 5.1+) или `bash scripts/init.sh` создаёт `.env`, если его нет. Windows launcher отказывается генерировать новые секреты при существующем томе БД без `.env`: необходимо восстановить исходный файл. На Linux/macOS `scripts/start.sh` по-прежнему собирает и запускает стенд. Базы и брокер имеют healthchecks; на первом запуске применяются EF migrations. На хост опубликованы только сайт и локальные панели управления, адрес привязан к 127.0.0.1.
 
@@ -36,26 +36,26 @@ Worker использует pf_worker, Realtime — pf_realtime, собстве�
 Ручной вариант:
 
 ```bash
-minikube start --driver=docker --memory=4096
+minikube start --profile pulseforms --driver=docker --memory=4096
 for service in Api Worker Realtime; do
   lower=$(printf '%s' "$service" | tr '[:upper:]' '[:lower:]')
   docker build --build-arg SERVICE="$service" -t "pulseforms-$lower:local" .
-  minikube image load "pulseforms-$lower:local"
+  minikube --profile pulseforms image load "pulseforms-$lower:local"
 done
 docker build -t pulseforms-web:local ./web
-minikube image load pulseforms-web:local
-kubectl apply -f infra/k8s/namespace.yaml
-kubectl -n pulseforms create secret generic pulseforms-secrets --from-env-file=.env --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n pulseforms create configmap postgres-init --from-file=01-init.sh=infra/postgres/init.sh --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n pulseforms create configmap prometheus-config --from-file=prometheus.yml=infra/observability/prometheus-k8s.yml --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -f infra/k8s/
-kubectl -n pulseforms rollout status deployment/api --timeout=300s
-kubectl -n pulseforms port-forward service/web 8080:80
+minikube --profile pulseforms image load pulseforms-web:local
+kubectl --context pulseforms apply -f infra/k8s/namespace.yaml
+kubectl --context pulseforms -n pulseforms create secret generic pulseforms-secrets --from-env-file=.env --dry-run=client -o yaml | kubectl --context pulseforms apply -f -
+kubectl --context pulseforms -n pulseforms create configmap postgres-init --from-file=01-init.sh=infra/postgres/init.sh --dry-run=client -o yaml | kubectl --context pulseforms apply -f -
+kubectl --context pulseforms -n pulseforms create configmap prometheus-config --from-file=prometheus.yml=infra/observability/prometheus-k8s.yml --dry-run=client -o yaml | kubectl --context pulseforms apply -f -
+kubectl --context pulseforms apply -k infra/k8s/
+kubectl --context pulseforms -n pulseforms rollout status deployment/api --timeout=300s
+kubectl --context pulseforms -n pulseforms port-forward service/web 8080:80
 ```
 
-Метрики: `kubectl -n pulseforms port-forward service/prometheus 9090:9090`. Traces: `kubectl -n pulseforms port-forward service/jaeger 16686:16686`. RabbitMQ: `kubectl -n pulseforms port-forward service/rabbitmq 15672:15672`.
+Метрики: `kubectl --context pulseforms -n pulseforms port-forward service/prometheus 9090:9090`. Traces: `kubectl --context pulseforms -n pulseforms port-forward service/jaeger 16686:16686`. RabbitMQ: `kubectl --context pulseforms -n pulseforms port-forward service/rabbitmq 15672:15672`.
 
-Для нескольких Worker-реплик: `kubectl -n pulseforms scale deployment/worker --replicas=2`. Jobs защищены lease+row locks; consumer inbox и EventId защищают повторную обработку. Realtime оставлять в одной реплике, пока не добавлен backplane. API масштабируется отдельно; одновременные миграции защищены механизмом EF/PostgreSQL, но для production рекомендуется выделенный migration job и выключенный Database__ApplyMigrations у приложений.
+Для нескольких Worker-реплик: `kubectl --context pulseforms -n pulseforms scale deployment/worker --replicas=2`. Jobs защищены lease+row locks; consumer inbox и EventId защищают повторную обработку. Realtime оставлять в одной реплике, пока не добавлен backplane. API масштабируется отдельно; одновременные миграции защищены механизмом EF/PostgreSQL, но для production рекомендуется выделенный migration job и выключенный Database__ApplyMigrations у приложений.
 
 ELK в compose включается через `--profile elk`. Полный набор ELK не включён в базовые K8s manifests ради бюджета памяти minikube; конфигурации агентов и Logstash находятся в `infra/observability`. Для кластера с отдельным ELK использовать официальный Filebeat DaemonSet с namespace-фильтром pulseforms и приведённым конфигом, защищённый endpoint Logstash и собственную политику хранения.
 
@@ -64,8 +64,11 @@ ELK в compose включается через `--profile elk`. Полный н�
 1. Создать репозиторий и загрузить исходники без `.env`, secrets, bin/obj/node_modules.
 2. Основная ветка `main`. PR запускает pipeline с Docker на GitHub-hosted Ubuntu.
 3. В repository settings включить требование успешного `build-test-lint` перед merge.
-4. Для CD создать выделенный self-hosted Linux runner с меткой `pulseforms-minikube`, Docker, minikube, kubectl и доступом к выделенному кластеру.
-5. Добавить GitHub environment `course-demo`, в нём Secret `PULSEFORMS_ENV` — поля, аналогичные `.env`, со своими значениями.
+4. Для CD создать выделенный self-hosted Windows runner с меткой `pulseforms-minikube`, Docker, minikube, kubectl --context pulseforms и доступом к выделенному кластеру.
+5. Добавить GitHub environment `course-demo`, repository или environment Secret `PULSEFORMS_ENV` — поля, аналогичные `.env`, со своими значениями.
 6. Manual workflow run с `deploy=true`: сборка/проверки/публикация SHA-образов, затем deploy.
 
 Pipeline не создаёт облачные ресурсы и не требует оплаты Яндекс Облака. Для облака нужны отдельные ingress/TLS, registry credentials, PV и секреты; этот опциональный путь не реализован.
+
+
+Дополнительный ELK для Kubernetes: `kubectl --context pulseforms apply -k infra/k8s/elk`. Нужны дополнительная память и скачивание четырёх Elastic-образов. Базовые 4 GB рассчитаны на стенд без ELK; overlay проверен server dry-run, живой ELK в этой сдаче проверен через Compose.
