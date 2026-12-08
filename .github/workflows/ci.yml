@@ -30,7 +30,14 @@ jobs:
         run: dotnet format whitespace --verify-no-changes --no-restore
       - name: Launcher startup and recovery regression checks
         shell: pwsh
-        run: ./tests/Launcher.Tests.ps1
+        run: |
+          ./tests/Launcher.Tests.ps1
+          ./tests/Init.Tests.ps1
+      - name: Observability configuration validation
+        run: |
+          docker compose --env-file .env.example config --quiet
+          python -m json.tool infra/observability/grafana/dashboards/pulseforms.json > /dev/null
+          docker run --rm -v "$PWD/infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro" --entrypoint promtool prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
       - name: Frontend build and lint
         working-directory: web
         run: |

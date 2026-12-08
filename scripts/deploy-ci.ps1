@@ -41,7 +41,7 @@ try {
     [IO.File]::WriteAllLines((Join-Path $overlay 'kustomization.yaml'),$manifest,[Text.UTF8Encoding]::new($false))
     # Apply the tested SHA references once, after preloading. Never briefly roll back to :local images.
     kubectl --context $Profile apply -k $overlay; Check-Exit
-    foreach($service in $services) { kubectl --context $Profile -n pulseforms rollout status "deployment/$service" --timeout=300s; Check-Exit }
+    foreach($service in @($services) + @('grafana')) { kubectl --context $Profile -n pulseforms rollout status "deployment/$service" --timeout=300s; Check-Exit }
     kubectl --context $Profile -n pulseforms rollout status statefulset/postgres --timeout=300s; Check-Exit
     kubectl --context $Profile -n pulseforms rollout status statefulset/rabbitmq --timeout=300s; Check-Exit
     $forward=Start-Process kubectl -ArgumentList @('--context',$Profile,'-n','pulseforms','port-forward','service/web','19080:80') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $overlay 'port-forward.log') -RedirectStandardError (Join-Path $overlay 'port-forward-error.log')

@@ -9,3 +9,5 @@ resources:
   - realtime.yaml
   - web.yaml
   - telemetry.yaml
+  - grafana.yaml
+  - ../observability/grafana

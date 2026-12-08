@@ -34,6 +34,11 @@ function Test-WebsiteReady {
     catch { return $false }
 }
 
+function Test-GrafanaReady {
+    try { return (Invoke-WebRequest -Uri 'http://localhost:3000/api/health' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200 }
+    catch { return $false }
+}
+
 function Test-RealtimeReady {
     try {
         $response = Invoke-WebRequest -Uri "$website/realtime/hub/negotiate?negotiateVersion=1" -Method Post -UseBasicParsing -TimeoutSec 3
@@ -96,11 +101,11 @@ try {
         Invoke-Compose -Arguments @('up', '-d', '--no-build')
     }
 
-    Write-Host '[4/4] Waiting for the website and notifications...'
+    Write-Host '[4/4] Waiting for the website, notifications and Grafana...'
     $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
     $ready = $false
     do {
-        if ((Test-WebsiteReady) -and (Test-RealtimeReady)) {
+        if ((Test-WebsiteReady) -and (Test-RealtimeReady) -and (Test-GrafanaReady)) {
             $worker = @((Invoke-Compose -Arguments @('ps', '-q', 'worker')))
             if ($worker.Count -gt 0) {
                 $running = & $script:dockerPath inspect --format '{{.State.Running}}' $worker[0]
@@ -116,6 +121,7 @@ try {
 
     Write-Host "READY: $website" -ForegroundColor Green
     Write-Host 'Admin credentials: ADMIN_LOGIN and ADMIN_PASSWORD in the local .env file.'
+    Write-Host 'Grafana dashboard: http://localhost:3000 (view without login; admin password: GRAFANA_ADMIN_PASSWORD in .env)'
     Write-Host 'To rebuild after changing code: START.cmd -Build'
     if (-not $NoBrowser) { Start-Process $website }
 }
