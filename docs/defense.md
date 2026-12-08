@@ -107,3 +107,8 @@
 Показать `OperationContext.cs`, `CorrelationPublishFilter.cs`, `ReceiptsController.cs` и `web/src/notificationTelemetry.ts`. Объяснить: сервер передаёт traceparent и correlationId в уведомлении, клиент подтверждает приём HTTP-запросом, продолжая ту же трассу. В Jaeger открыть trace `41f2208212bb37e721974bf81036d9c7`; в Kibana найти `correlationId : "defense-1ebe52ce-3cf2-4bd7-a9e9-6a826a3bf5f4"`. Трассы Jaeger in-memory, после перезапуска пример нужно воспроизвести заново. Сохранённые данные — docs/evidence/2026-12-07.
 
 Для нового примера трассы: установить зависимости `npm ci` в web и из корня проекта выполнить `node scripts/trace-demo.cjs`. Скрипт создаёт два демонстрационных аккаунта и опрос, получает настоящее WebSocket-уведомление и проверяет равенство traceId до HTTP receipt; результат сохраняет в artifacts/trace-demo.json без паролей/cookie.
+
+
+## Grafana для демонстрации метрик
+
+Открыть http://localhost:3000 и показать готовый дашборд: четыре источника UP, ответы, HTTP-нагрузка и p95, RabbitMQ/Jobs, CPU/память. Отправить ответ и через 10 секунд показать рост счётчика. Подробный сценарий — [grafana.md](grafana.md).

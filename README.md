@@ -33,6 +33,7 @@ bash scripts/start.sh
 | RabbitMQ Management | http://localhost:15672 — данные входа из `.env` |
 | Jaeger | http://localhost:16686 |
 | Prometheus | http://localhost:9090 |
+| Grafana: готовый дашборд | http://localhost:3000 — просмотр без входа |
 | Kibana, профиль `elk` | http://localhost:5601 |
 
 ```bash
@@ -200,3 +201,10 @@ HTTP использует контроллеры; сценарии вынесе�
 
 
 Финальная проверка регламента: [requirements-final.md](docs/requirements-final.md). Изменения после code-review: [final-review.md](docs/final-review.md).
+
+
+## Grafana
+
+`START.cmd` запускает Grafana вместе с проектом и ждёт её готовности. Откройте http://localhost:3000: дашборд PulseForms и источник Prometheus подключены автоматически. На нём 16 панелей: доступность, ответы, HTTP-нагрузка/p95/5xx, Jobs, RabbitMQ, SignalR, CPU и память. Обновление каждые 10 секунд, фильтр по сервису и диапазону времени.
+
+Просмотр доступен без входа с ролью Viewer на локальном адресе. Для администрирования: пользователь `admin`, отдельный `GRAFANA_ADMIN_PASSWORD` в `.env`. Init добавляет этот ключ в существующую конфигурацию, сохраняя прежние секреты. SQLite Grafana сохраняется в отдельном томе/PVC. Подробности и порядок демонстрации: [grafana.md](docs/grafana.md).
