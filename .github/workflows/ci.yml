@@ -28,6 +28,9 @@ jobs:
         run: dotnet test --no-build -c Release -p:CollectCoverage=true -p:CoverletOutputFormat=cobertura '-p:Include=[PulseForms.Domain]*' -p:Threshold=60 -p:ThresholdType=line -p:CoverletOutput=../../artifacts/coverage/ --logger trx
       - name: C# whitespace lint
         run: dotnet format whitespace --verify-no-changes --no-restore
+      - name: Launcher startup and recovery regression checks
+        shell: pwsh
+        run: ./tests/Launcher.Tests.ps1
       - name: Frontend build and lint
         working-directory: web
         run: |

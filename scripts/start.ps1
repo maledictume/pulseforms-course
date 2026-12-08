@@ -19,15 +19,6 @@ function Find-Docker {
     throw 'Install Docker Desktop with Linux containers, then run START.cmd again.'
 }
 
-function Get-DockerEngineType {
-    try {
-        $engineType = & $script:dockerPath info --format '{{.OSType}}' 2>$null
-        if ($LASTEXITCODE -eq 0) { return "$engineType".Trim() }
-    }
-    catch { }
-    return ''
-}
-
 function Invoke-Compose {
     param([string[]]$Arguments)
     $prefix = $script:composePrefix
@@ -55,25 +46,10 @@ function Test-RealtimeReady {
 }
 
 try {
+    . (Join-Path $PSScriptRoot 'docker-engine.ps1')
     $script:dockerPath = Find-Docker
     Write-Host '[1/4] Checking Docker Desktop...'
-    $engine = Get-DockerEngineType
-    if ($engine -eq 'windows') { throw 'Switch Docker Desktop to Linux containers, then retry.' }
-    if ($engine -ne 'linux') {
-        $desktop = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
-        if (-not (Get-Process -Name 'Docker Desktop' -ErrorAction SilentlyContinue)) {
-            if (-not (Test-Path -LiteralPath $desktop)) { throw 'Open Docker Desktop, wait until its engine is running, and retry.' }
-            Start-Process -FilePath $desktop -WindowStyle Hidden
-        }
-        Write-Host 'Waiting for the Docker engine...'
-        $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-        do {
-            Start-Sleep -Seconds 2
-            $engine = Get-DockerEngineType
-            if ($engine -eq 'windows') { throw 'Switch Docker Desktop to Linux containers and retry.' }
-        } while ($engine -ne 'linux' -and [DateTime]::UtcNow -lt $deadline)
-        if ($engine -ne 'linux') { throw 'Docker Desktop did not become ready. Open it to check its startup status and retry START.cmd.' }
-    }
+    Ensure-LauncherDockerEngine -DockerPath $script:dockerPath -TimeoutSeconds $TimeoutSeconds
 
     $script:composePath = $script:dockerPath
     $script:composePrefix = @('compose')
