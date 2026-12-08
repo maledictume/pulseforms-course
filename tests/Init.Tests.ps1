@@ -17,7 +17,7 @@ try {
     & (Join-Path $scripts 'init.ps1')
     if ([IO.File]::ReadAllText($envFile) -ne $upgraded) { throw 'Repeated init must not rotate secrets.' }
     Write-Host 'PASS repeated initialization does not rotate secrets'
-    Remove-Item -LiteralPath $envFile
+    Remove-Item -LiteralPath $envFile -Force
     & (Join-Path $scripts 'init.ps1')
     $fresh = [IO.File]::ReadAllText($envFile)
     foreach ($key in @('ADMIN_PASSWORD','JWT_KEY','GRAFANA_ADMIN_PASSWORD')) {
