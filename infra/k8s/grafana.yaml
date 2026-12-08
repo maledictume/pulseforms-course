@@ -35,7 +35,7 @@ spec:
             - name: GF_SECURITY_ADMIN_PASSWORD
               valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: GRAFANA_ADMIN_PASSWORD}}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
-          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 384Mi}}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 768Mi}}
           startupProbe: {httpGet: {path: /api/health, port: http}, periodSeconds: 5, timeoutSeconds: 5, failureThreshold: 60}
           readinessProbe: {httpGet: {path: /api/health, port: http}, periodSeconds: 5, timeoutSeconds: 5}
           livenessProbe: {httpGet: {path: /api/health, port: http}, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 5}
