@@ -23,6 +23,8 @@
 
 Администратор Grafana: `admin`, пароль — `GRAFANA_ADMIN_PASSWORD` в `.env` или K8s Secret. Это bootstrap-пароль для новой базы Grafana; его дальнейшая ротация выполняется средствами Grafana. Секреты не включены в Git. Автоматическая установка внешних plugins и analytics отключены; панели используют встроенные возможности.
 
+Файлы дашборда перечитываются polling-проверкой каждые 30 секунд: это надёжно работает с Windows bind mounts и K8s ConfigMaps. Обновление значений графиков выполняется отдельно, каждые 10 секунд.
+
 ## Kubernetes
 
 Grafana входит в базовый `kubectl apply -k infra/k8s`. Secret `pulseforms-secrets` должен содержать `GRAFANA_ADMIN_PASSWORD`. Init и CI-конфигурация создают его из приватного env-файла. Для доступа: `kubectl --context pulseforms -n pulseforms port-forward service/grafana 3000:3000`. Когда локальный Compose уже занял 3000, используйте `3001:3000` и http://localhost:3001.
