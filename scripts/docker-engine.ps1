@@ -44,6 +44,10 @@ function Get-DockerEngineType {
 }
 
 function Get-LauncherDockerDesktop {
+    if ($env:SystemDrive) {
+        $drive = Get-PSDrive -Name ($env:SystemDrive.TrimEnd(':')) -ErrorAction SilentlyContinue
+        if ($drive -and $drive.Free -lt 1GB) { throw 'Less than 1 GB free on the Windows drive. Free disk space before restarting Docker Desktop.' }
+    }
     $processes = @(Get-Process -Name 'Docker Desktop' -ErrorAction SilentlyContinue)
     $candidates = @(
         (Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'),
@@ -84,14 +88,8 @@ function Restart-LauncherDockerDesktop {
     while ((Get-Process -Name 'Docker Desktop' -ErrorAction SilentlyContinue) -and [DateTime]::UtcNow -lt $deadline) {
         Start-Sleep -Milliseconds 500
     }
-    # Reset only Docker's WSL VM if it survived Desktop shutdown. Never wsl --shutdown/unregister.
-    $wsl = Get-Command wsl.exe -ErrorAction SilentlyContinue
-    if ($wsl) {
-        $list = Invoke-LauncherNative -FilePath $wsl.Source -Arguments '--list --running --quiet'
-        if ($list.ExitCode -eq 0 -and (($list.Output.Replace("`0", '') -split '\r?\n') -contains 'docker-desktop')) {
-            $reset = Invoke-LauncherNative -FilePath $wsl.Source -Arguments '--terminate docker-desktop' -TimeoutSeconds 15
-            if ($reset.TimedOut -or $reset.ExitCode -ne 0) { throw 'Docker WSL VM could not restart. Restart Windows, then retry START.cmd.' }
-        }
+    if (Get-Process -Name 'Docker Desktop' -ErrorAction SilentlyContinue) {
+        throw 'Docker Desktop is still stopping. Quit it from the tray and retry.'
     }
     Start-LauncherDockerDesktop -DesktopPath $DesktopPath
 }

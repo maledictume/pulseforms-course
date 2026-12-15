@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: realtime, namespace: pulseforms}
 spec:
-  replicas: 1
+  replicas: 2
   selector: {matchLabels: {app: realtime}}
   template:
     metadata:
@@ -21,6 +21,7 @@ spec:
           ports: [{containerPort: 80, name: http}]
           envFrom: [{configMapRef: {name: pulseforms-config}}]
           env:
+            - {name: SignalR__Broadcast, value: "true"}
             - name: DB_PASSWORD
               valueFrom: {secretKeyRef: {name: pulseforms-secrets, key: REALTIME_DB_PASSWORD}}
             - name: ConnectionStrings__Database

@@ -3,7 +3,7 @@ const {resolve}=require('node:path');
 const {writeFileSync,mkdirSync}=require('node:fs');
 const {randomUUID,randomBytes}=require('node:crypto');
 const req=createRequire(resolve(__dirname,'../web/package.json'));
-const {HubConnectionBuilder,LogLevel}=req('@microsoft/signalr');
+const {HubConnectionBuilder,HttpTransportType,LogLevel}=req('@microsoft/signalr');
 const base=process.env.PULSEFORMS_BASE_URL||'http://localhost:8080';
 async function call(path,body,cookie,extra={}) {
   const response=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{Origin:base,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...extra},body:body===undefined?undefined:JSON.stringify(body)});
@@ -18,7 +18,7 @@ async function account() {
   const owner=await account(),voter=await account();
   const {body:survey}=await call('/api/surveys/',{title:'Проверка сквозной трассировки',description:'API → Worker → DB → SignalR → receipt',questions:[{id:'q',title:'HTTP чтение',kind:'SingleChoice',required:true,choices:[{id:'a',text:'GET'},{id:'b',text:'POST'}],correctChoiceIds:['a']}],requireLogin:true,isQuiz:true,reportMinutes:0},owner);
   await call(`/api/surveys/${survey.id}/status`,{status:'Published',version:survey.version},owner);
-  const hub=new HubConnectionBuilder().withUrl(base+'/realtime/hub',{headers:{Cookie:owner,Origin:base}}).configureLogging(LogLevel.None).build();
+  const hub=new HubConnectionBuilder().withUrl(base+'/realtime/hub',{transport:HttpTransportType.WebSockets,skipNegotiation:true,headers:{Cookie:owner,Origin:base}}).configureLogging(LogLevel.None).build();
   const correlationId='defense-'+randomUUID();
   let resolveNotice; const notice=new Promise(resolve=>resolveNotice=resolve);
   hub.on('notification',n=>{if(n.surveyId===survey.id&&n.kind==='vote')resolveNotice(n)});

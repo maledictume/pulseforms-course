@@ -6,6 +6,8 @@
 
 На Windows дважды щёлкните **START.cmd** в папке проекта. Он при необходимости запускает Docker Desktop, поднимает контейнеры, ждёт готовности сайта и открывает браузер.
 
+Для отдельного запуска мониторинга дважды щёлкните **GRAFANA.cmd**: он запускает Docker Desktop, Prometheus и Grafana и открывает дашборд. Остальные сервисы запускаются через `START.cmd`. Для запуска без браузера: `.\GRAFANA.cmd -NoBrowser`.
+
 Одна команда из папки проекта:
 
 ```powershell
@@ -169,6 +171,12 @@ dotnet test --filter 'Category=Integration'
 
 ## Kubernetes / minikube
 
+Топология уведомлений при нескольких репликах: Realtime → outbox → exchange LiveNotification → временная очередь live-<GUID> каждого экземпляра → локальные WebSocket-клиенты адресата. Постоянная история хранится в PostgreSQL. При обновлении стенда дождитесь завершения rollout перед проверкой.
+
+Для проверки на Windows: Docker Desktop (Linux containers), kubectl и minikube в PATH. Освободите порт 8080 и запустите `MINIKUBE.cmd` из корня проекта. После развёртывания откройте http://localhost:8080, оставив окно открытым. Для дополнительного ELK: `MINIKUBE.cmd -WithElk` (8 ГБ для кластера). START.cmd запускает отдельную среду Compose.
+
+Проверка реплик: `kubectl --context pulseforms -n pulseforms get deploy,pods`. Ожидается 2/2 для api, worker, realtime. Для функциональной проверки во втором окне выполните `pwsh -File scripts/smoke.ps1`. Для проверки WebSocket после npm ci в web: `node scripts/trace-demo.cjs` из корня.
+
 Требуются `minikube`, `kubectl`, Docker; рекомендуется не менее 4 GB памяти для кластера без ELK.
 
 ```powershell
@@ -177,7 +185,7 @@ minikube start --profile pulseforms --driver=docker --memory=4096
 kubectl --context pulseforms -n pulseforms port-forward service/web 8080:80
 ```
 
-Ручной вариант описан в [deployment.md](docs/deployment.md). Секрет создаётся из локального `.env`, не включён в YAML. Для другого адреса сайта измените `PublicOrigin` в ConfigMap, затем перезапустите Deployments. В манифестах есть ресурсы, startup/liveness/readiness probes и PVC для PostgreSQL/RabbitMQ. Realtime работает в одной реплике: для нескольких реплик нужен SignalR backplane или отдельная маршрутизация клиентов.
+Ручной вариант описан в [deployment.md](docs/deployment.md). Секрет создаётся из локального `.env`, не включён в YAML. Для другого адреса сайта измените `PublicOrigin` в ConfigMap, затем перезапустите Deployments. В манифестах есть ресурсы, startup/liveness/readiness probes и PVC для PostgreSQL/RabbitMQ.
 
 ## CI/CD
 

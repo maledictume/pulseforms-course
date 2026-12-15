@@ -49,7 +49,7 @@
             "uid": "pulseforms-prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(up{service=~\"api|worker|realtime|rabbitmq\"}) or vector(0)",
+          "expr": "sum(min by (service) (up{service=~\"api|worker|realtime|rabbitmq\"})) or vector(0)",
           "legendFormat": "{{service}}",
           "range": true
         }
@@ -325,7 +325,7 @@
             "uid": "pulseforms-prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(tasks_pending_total{service=\"worker\"}) or vector(0)",
+          "expr": "max(tasks_pending_total{service=\"worker\"}) or vector(0)",
           "legendFormat": "{{service}}",
           "range": true
         }
