@@ -16,7 +16,7 @@ if ($WithElk) {
     kubectl --context pulseforms -n pulseforms apply -k "$PSScriptRoot/../infra/k8s/elk"
     if ($LASTEXITCODE) { throw 'ELK deployment failed.' }
     foreach ($resource in 'deployment/elasticsearch','deployment/logstash','deployment/kibana','daemonset/filebeat') {
-        kubectl --context pulseforms -n pulseforms rollout status $resource --timeout=600s
+        kubectl --context pulseforms -n pulseforms rollout status $resource --timeout=2400s
         if ($LASTEXITCODE) { throw "ELK rollout failed: $resource" }
     }
 }

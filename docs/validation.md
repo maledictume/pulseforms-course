@@ -1,5 +1,7 @@
 # Проверка реплик в minikube — 15.12.2026
 
+После обновления Microsoft.Bcl.Cryptography в d54c763: 78/78 тестов .NET повторно пройдены, все пять проверок PR #6 успешны. Обновлены обе реплики каждого backend-сервиса. Повторный запуск в 09:33 UTC: smoke прошёл, опрос закрыт Worker, HTTP 200; WebSocket и подтверждение 204 прошли с traceId 6dfabfe69cfcc3e7a1fad54367356793. Prometheus через Grafana видит 2 API, 2 Worker, 2 Realtime и RabbitMQ.
+
 После завершения rollout в профиле pulseforms: API, Worker и Realtime — по 2/2 обновлённых и доступных экземпляра. PostgreSQL, RabbitMQ, web, Grafana, Prometheus и Jaeger — по одному. Проверены локальные образы :verify: поверх предыдущих runtime-образов скопированы результаты dotnet publish и npm run build. Это не проверка чистой Docker-сборки.
 
 - scripts/smoke.ps1, 09:17 UTC: вход, публикация, один ответ, балл 1, уведомление Worker, статус Closed по таймеру, health 200.
