@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <coverage line-rate="0.9464" branch-rate="0.8658" version="1.9" timestamp="1796669593" lines-covered="106" lines-valid="112" branches-covered="213" branches-valid="246">
   <sources>
-    <source>C:\Users\IVAN\Documents\Codex\2026-10-23\https-docs-google-com-document-d-2\outputs\PulseForms\src\PulseForms.Domain\</source>
+    <source>src\PulseForms.Domain\</source>
   </sources>
   <packages>
     <package name="PulseForms.Domain" line-rate="0.9464" branch-rate="0.8658" complexity="276">

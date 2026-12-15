@@ -72,17 +72,17 @@
 
 ### 1. CI/CD ещё не подключён
 
-[Workflow](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/.github/workflows/ci.yml:1) содержит build, test, lint, Docker build/push и deploy. Однако исходники пока не находятся в Git-репозитории, успешных запусков GitHub Actions нет. Для завершения нужны удалённый репозиторий, required checks перед merge, runner pulseforms-minikube, environment course-demo и PULSEFORMS_ENV. После настройки нужен успешный запуск полного pipeline с публикацией и развёртыванием.
+[Workflow](../.github/workflows/ci.yml#L1) содержит build, test, lint, Docker build/push и deploy. Однако исходники пока не находятся в Git-репозитории, успешных запусков GitHub Actions нет. Для завершения нужны удалённый репозиторий, required checks перед merge, runner pulseforms-minikube, environment course-demo и PULSEFORMS_ENV. После настройки нужен успешный запуск полного pipeline с публикацией и развёртыванием.
 
 ### 2. ELK пока подтверждён только конфигурацией
 
-[Compose](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/compose.yaml) и [Filebeat](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/infra/observability/filebeat-compose.yml) описывают цепочку до Logstash/Elasticsearch. Нужен запуск и поиск реального события Serilog в Kibana с service, correlationId и traceId. При требовании единого Kubernetes-стенда дополнительно нужен deployment ELK либо подключение к отдельному ELK и развёрнутый агент, а не только пример его конфигурации.
+[Compose](../compose.yaml) и [Filebeat](../infra/observability/filebeat-compose.yml) описывают цепочку до Logstash/Elasticsearch. Нужен запуск и поиск реального события Serilog в Kibana с service, correlationId и traceId. При требовании единого Kubernetes-стенда дополнительно нужен deployment ELK либо подключение к отдельному ELK и развёрнутый агент, а не только пример его конфигурации.
 
 ### 3. Незавершённая сквозная наблюдаемость
 
-В [HTTP middleware](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/src/PulseForms.Infrastructure/ServiceDefaults.cs:148) correlationId берётся из заголовка. В [consumer filter](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/src/PulseForms.Infrastructure/CorrelationFilter.cs:11) выбираются идентификаторы MassTransit. Явного переноса HTTP correlationId при publish нет. traceId и correlationId — разные идентификаторы: работающие OTel-трассы не доказывают единый correlationId.
+В [HTTP middleware](../src/PulseForms.Infrastructure/ServiceDefaults.cs#L148) correlationId берётся из заголовка. В [consumer filter](../src/PulseForms.Infrastructure/CorrelationFilter.cs#L11) выбираются идентификаторы MassTransit. Явного переноса HTTP correlationId при publish нет. traceId и correlationId — разные идентификаторы: работающие OTel-трассы не доказывают единый correlationId.
 
-В [SignalR send](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/src/PulseForms.Realtime/Program.cs:83) добавлен traceParent. [Браузерный обработчик](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/web/src/main.tsx:63) его не обрабатывает. Для демонстрации нужны осмысленные send/receive spans с переданным контекстом и соответствующий пример трассы.
+В [SignalR send](../src/PulseForms.Realtime/Program.cs#L83) добавлен traceParent. [Браузерный обработчик](../web/src/main.tsx#L63) его не обрабатывает. Для демонстрации нужны осмысленные send/receive spans с переданным контекстом и соответствующий пример трассы.
 
 ### 4. Нет прикладных feature flags
 
@@ -90,17 +90,17 @@
 
 ### 5. Ограничена проверка SignalR
 
-[Интеграционная fixture](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/tests/PulseForms.Tests/IntegrationTests.cs:66) запускает Realtime consumer, но не подключает клиент к Hub и не проверяет получение события через транспорт SignalR. Успех проверки записи Notifications подтверждает inbox, а не WebSocket-доставку. Сквозной E2E необязателен по регламенту, однако отдельный SignalR integration test даст доказательство работы третьего сервиса.
+[Интеграционная fixture](../tests/PulseForms.Tests/IntegrationTests.cs#L66) запускает Realtime consumer, но не подключает клиент к Hub и не проверяет получение события через транспорт SignalR. Успех проверки записи Notifications подтверждает inbox, а не WebSocket-доставку. Сквозной E2E необязателен по регламенту, однако отдельный SignalR integration test даст доказательство работы третьего сервиса.
 
 ## Замечания по качеству реализации
 
 ### Уведомление SignalR отправляется до окончательного коммита
 
-В [NotificationConsumer](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/src/PulseForms.Realtime/Program.cs:81) SaveChanges идёт перед SendAsync, но внешней транзакцией владеет consumer outbox. Она коммитится после завершения consumer. Поэтому браузер может увидеть уведомление до коммита; при последующем rollback сообщение исчезнет из БД, а при повторе возможен повторный toast. Это не отменяет рабочую реализацию SignalR, но ограничивает согласованность при сбое. Нужен отдельно зафиксированный этап доставки из сохранённого inbox/outbox либо явно оформленная семантика best effort с обработкой повторов.
+В [NotificationConsumer](../src/PulseForms.Realtime/Program.cs#L81) SaveChanges идёт перед SendAsync, но внешней транзакцией владеет consumer outbox. Она коммитится после завершения consumer. Поэтому браузер может увидеть уведомление до коммита; при последующем rollback сообщение исчезнет из БД, а при повторе возможен повторный toast. Это не отменяет рабочую реализацию SignalR, но ограничивает согласованность при сбое. Нужен отдельно зафиксированный этап доставки из сохранённого inbox/outbox либо явно оформленная семантика best effort с обработкой повторов.
 
 ### Лимит попыток Jobs не окончателен
 
-В [Schedule](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/src/PulseForms.Worker/SurveyChangedConsumer.cs:44) новое событие опроса может перевести Failed в Pending и сбросить Attempts. Для Close сброс происходит при каждом подходящем новом событии. Поэтому утверждение «после пяти неудач задача окончательно Failed» неверно без оговорки. Следует отделить обычные новые голоса от намеренного перезапуска завершившейся ошибкой задачи либо явно описать эту политику и проверить её тестом.
+В [Schedule](../src/PulseForms.Worker/SurveyChangedConsumer.cs#L44) новое событие опроса может перевести Failed в Pending и сбросить Attempts. Для Close сброс происходит при каждом подходящем новом событии. Поэтому утверждение «после пяти неудач задача окончательно Failed» неверно без оговорки. Следует отделить обычные новые голоса от намеренного перезапуска завершившейся ошибкой задачи либо явно описать эту политику и проверить её тестом.
 
 ### Дополнительные ограничения вне обязательного минимума
 
@@ -120,4 +120,4 @@
 4. Добавить SignalR integration test; определить и проверить поведение Failed Jobs и уведомлений при rollback.
 5. Обновить доказательства и предъявить исходные отчёты, не выдавая конфигурацию за выполненный запуск.
 
-Основные доказательства: [предыдущий отчёт проверок](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/validation.md), [отчёт покрытия](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/evidence/coverage.cobertura.xml), [Kubernetes smoke](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/evidence/kubernetes-smoke.json), [Jaeger trace](C:/Users/IVAN/Documents/Codex/2026-10-23/https-docs-google-com-document-d-2/outputs/PulseForms/docs/evidence/worker-traces.json).
+Основные доказательства: [предыдущий отчёт проверок](validation.md), [отчёт покрытия](evidence/coverage.cobertura.xml), [Kubernetes smoke](evidence/kubernetes-smoke.json), [Jaeger trace](evidence/worker-traces.json).
