@@ -12,10 +12,13 @@ public static class AdminSeeder
         AuthService.Validate(new(login, password));
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApiDb>();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(7391201)");
         if (await db.Users.AnyAsync(u => u.NormalizedLogin == login.ToUpperInvariant())) return;
         var user = new User { Login = login, NormalizedLogin = login.ToUpperInvariant(), Role = "Admin" };
         user.PasswordHash = new PasswordHasher<User>().HashPassword(user, password);
         db.Users.Add(user);
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
     }
 }

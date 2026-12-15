@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { HubConnectionBuilder, HttpTransportType, LogLevel } from '@microsoft/signalr';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BarChart3, Bell, Check, CheckCheck, CircleHelp, ClipboardList, Copy, Download, ExternalLink, FileText, FolderOpen, Globe2, LayoutGrid, Link2, LoaderCircle, LockKeyhole, LogOut, Menu, MoreHorizontal, Plus, Search, Send, Settings2, ShieldCheck, Sparkles, SquarePen, Trash2, Users, X } from 'lucide-react';
 import { api, date, kindName, newDefinition, newQuestion, post, statusName } from './api';
 import type { Answer, Definition, Kind, Notice, PublicSurvey, Question, Results as SurveyResults, Status, Summary, Survey, User } from './api';
@@ -61,7 +61,7 @@ function Shell() {
   useEffect(() => {
     if (!user) return;
     void loadNotices(); const t = setInterval(() => void loadNotices(), 30000);
-    const hub = new HubConnectionBuilder().withUrl('/realtime/hub').withAutomaticReconnect().configureLogging(LogLevel.Error).build();
+    const hub = new HubConnectionBuilder().withUrl('/realtime/hub', { transport: HttpTransportType.WebSockets, skipNegotiation: true }).withAutomaticReconnect().configureLogging(LogLevel.Error).build();
     hub.on('notification', (n: Notice) => { void acknowledgeNotification(n).catch(() => {}); if (seenNotices.current.has(n.id)) return; seenNotices.current.add(n.id); if (seenNotices.current.size > 1000) seenNotices.current.delete(seenNotices.current.values().next().value!); setNotices(previous => [n, ...previous.filter(p => p.id !== n.id)].slice(0, 100)); notify(n.message); });
     let stopped = false;
     let retry: ReturnType<typeof setTimeout> | undefined;

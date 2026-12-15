@@ -1,5 +1,7 @@
 # Соответствие регламенту: финальная версия
 
+Проверка с 15 декабря: в minikube по две реплики API, Worker и Realtime. Запуск на Windows: `MINIKUBE.cmd`, проверка: `kubectl --context pulseforms -n pulseforms get deploy,pods`. Доставка SignalR между экземплярами и результаты проверки описаны в [deployment.md](deployment.md) и [validation.md](validation.md).
+
 Реализация рассчитана на локальную сдачу курса с Docker/minikube. Здесь перечислены обязательные пункты и конкретные места проверки. Численные результаты и пределы проверки — [validation.md](validation.md).
 
 | Требование | Что реализовано / где смотреть |

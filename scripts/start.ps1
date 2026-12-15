@@ -4,6 +4,7 @@
 param(
     [switch]$Build,
     [switch]$NoBrowser,
+    [switch]$GrafanaOnly,
     [ValidateRange(10, 600)][int]$TimeoutSeconds = 180
 )
 
@@ -84,6 +85,32 @@ try {
         if ($existingData) { throw 'The database exists but .env is missing. Restore your original .env before starting; do not generate new passwords for existing data.' }
     }
     & (Join-Path $PSScriptRoot 'init.ps1')
+
+    if ($GrafanaOnly) {
+        Write-Host '[3/4] Starting Prometheus and Grafana...'
+        Invoke-Compose -Arguments @('up', '-d', '--no-build', 'prometheus', 'grafana')
+        Write-Host '[4/4] Waiting for monitoring...'
+        $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
+        $ready = $false
+        do {
+            try {
+                $prometheusReady = (Invoke-WebRequest -Uri 'http://localhost:9090/-/ready' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200
+                $ready = $prometheusReady -and (Test-GrafanaReady)
+            }
+            catch { $ready = $false }
+            if (-not $ready) { Start-Sleep -Seconds 2 }
+        } while (-not $ready -and [DateTime]::UtcNow -lt $deadline)
+        if (-not $ready) {
+            Invoke-Compose -Arguments @('ps', 'prometheus', 'grafana')
+            throw 'Monitoring did not become ready. Check Docker Compose logs for prometheus and grafana.'
+        }
+        $dashboard = 'http://localhost:3000/d/pulseforms-overview'
+        Write-Host "READY: $dashboard" -ForegroundColor Green
+        Write-Host 'View without login. Admin password: GRAFANA_ADMIN_PASSWORD in the local .env file.'
+        Write-Host 'For application metrics, start the website with START.cmd.'
+        if (-not $NoBrowser) { Start-Process $dashboard }
+        return
+    }
 
     $applicationImages = @('pulseforms-api:local', 'pulseforms-worker:local', 'pulseforms-realtime:local', 'pulseforms-web:local')
     $haveImages = $false

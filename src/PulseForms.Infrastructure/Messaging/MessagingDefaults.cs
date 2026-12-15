@@ -45,11 +45,11 @@ public static class MessagingDefaults
                 o.UseBusOutbox();
                 o.QueryDelay = TimeSpan.FromSeconds(1);
             });
-            x.AddConfigureEndpointsCallback((context, _, cfg) =>
+            x.AddConfigureEndpointsCallback((context, name, cfg) =>
             {
                 cfg.UseConsumeFilter(typeof(CorrelationFilter<>), context);
                 cfg.UseMessageRetry(r => r.Intervals(500, 2000, 5000));
-                cfg.UseEntityFrameworkOutbox<T>(context);
+                if (!name.StartsWith("live-", StringComparison.Ordinal)) cfg.UseEntityFrameworkOutbox<T>(context);
                 cfg.PrefetchCount = 16;
             });
             x.UsingRabbitMq((context, cfg) =>
